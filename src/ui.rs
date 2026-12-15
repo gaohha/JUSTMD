@@ -5173,7 +5173,7 @@ pub fn run(path: Option<PathBuf>) -> Result<(), String> {
                 x: frame.left,
                 y: frame.top,
             };
-            frame = initial_frame(GetDpiForWindow(hwnd), origin, monitor.rcWork);
+            frame = initial_frame(test_host::window_dpi(hwnd), origin, monitor.rcWork);
         }
         SetWindowPos(
             hwnd,
@@ -5192,7 +5192,7 @@ pub fn run(path: Option<PathBuf>) -> Result<(), String> {
             a.hwnd = hwnd;
             a.menu = menu;
             a.settings_menu = settings_menu;
-            a.fonts = Fonts::new(GetDpiForWindow(hwnd));
+            a.fonts = Fonts::new(test_host::window_dpi(hwnd));
             a.reading_fonts = Fonts::with_family(a.fonts.dpi, a.settings.reading_font());
             a.edit = CreateWindowExW(
                 0,

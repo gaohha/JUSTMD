@@ -96,7 +96,7 @@ try {
     [IO.File]::WriteAllText($document,"# Store activation`n`nA local Markdown document.`n",$utf8)
     foreach($language in @('zh-CN','zh-TW','en')) {
         foreach($theme in @('light','dark')) {
-            [IO.File]::WriteAllText($ini,"language=$language`ntheme=$theme`nupdate_check=true`nupdate_latest=v99.0.0`n",$utf8)
+            [IO.File]::WriteAllText($ini,"language=$language`ntheme=$theme`n",$utf8)
             $createdIni=$true
             $env:FEATHERMD_TEST_SNAPSHOT=$snapshot
             $process=Start-Process -FilePath $Exe -ArgumentList ('"'+$document+'"') -WindowStyle Hidden -PassThru
@@ -112,15 +112,13 @@ try {
             if((Query 77) -ne [array]::IndexOf(@('zh-CN','zh-TW','en'),$language)){throw 'Adjacent INI took precedence'}
             if((Query 39) -ne $(if($theme -eq 'light'){1}else{2})){throw 'Theme did not load'}
             Capture $window "$language-$theme-reader"
-            Post $window 0x111 417
+            Post $window 0x111 415
             $title=if($language -eq 'en'){'Settings'}elseif($language -eq 'zh-CN'){[string][char]0x8bbe+[char]0x7f6e}else{[string][char]0x8a2d+[char]0x5b9a}
             $dialog=WaitWindow '#32770' $title
             for($i=0;$i -lt 400 -and [StoreSmoke]::GetDlgItem($dialog,1166) -eq [IntPtr]::Zero;$i++){Start-Sleep -Milliseconds 20}
-            if([StoreSmoke]::GetDlgItem($dialog,1160) -ne [IntPtr]::Zero){throw 'Portable auto-update checkbox is present'}
-            if([StoreSmoke]::GetDlgItem($dialog,1162) -ne [IntPtr]::Zero){throw 'Portable download button is present'}
-            $button=[StoreSmoke]::Text([StoreSmoke]::GetDlgItem($dialog,1161))
-            if($button -notmatch 'Microsoft Store'){throw 'Store update entry is missing'}
-            Capture $dialog "$language-$theme-updates"
+            # There is no update page any more: only the privacy page, with no update controls.
+            foreach($gone in 1160,1161,1162){if([StoreSmoke]::GetDlgItem($dialog,$gone) -ne [IntPtr]::Zero){throw "Update control $gone is present"}}
+            Capture $dialog "$language-$theme-privacy"
             # Read the offline notice, without activating a browser or Store.
             Post $dialog 0x111 1166
             $privacy=@{'zh-CN'=([string][char]0x9690+[char]0x79c1+[char]0x8bf4+[char]0x660e+[char]0x2026);'zh-TW'=([string][char]0x96b1+[char]0x79c1+[char]0x8aaa+[char]0x660e+[char]0x2026);en='Privacy notice...'}
@@ -130,20 +128,17 @@ try {
             CloseDialog $notice; $notice=[IntPtr]::Zero
             [void](Send $dialog 0x111 1)
             $dialog=[IntPtr]::Zero
-            # Exceed the automatic-check delay even if the machine was very fast.
-            Start-Sleep -Milliseconds 3200
-            if((Query 51) -ne 0 -or (Query 52) -ne 0 -or (Query 53) -ne 0){throw 'Store edition invoked portable update logic'}
             Post $window 0x111 301
             Post $window 0x111 302
             [void](Query 0)
             Post $window 0x111 401
-            $aboutTitle=@{'zh-CN'=([string][char]0x5173+[char]0x4e8e+' FeatherMD');'zh-TW'=([string][char]0x95dc+[char]0x65bc+' FeatherMD');en='About FeatherMD'}
+            $aboutTitle=@{'zh-CN'=([string][char]0x5173+[char]0x4e8e+' JUSTMD');'zh-TW'=([string][char]0x95dc+[char]0x65bc+' JUSTMD');en='About JUSTMD'}
             $dialog=WaitWindow '#32770' $aboutTitle[$language]
             Capture $dialog "$language-$theme-about"
             CloseDialog $dialog; $dialog=[IntPtr]::Zero
             Post $window 0x10 0
             if(-not $process.WaitForExit(5000)){throw 'Reader failed to exit'}
-            if([IO.File]::ReadAllText($ini) -notmatch 'update_check=false'){throw 'Saved Store settings retained auto-update'}
+            if([IO.File]::ReadAllText($ini) -match 'update_'){throw 'Saved settings still carry update fields'}
             $results+=@{language=$language;theme=$theme;store=$true;packaged=[bool]$PackageFamily;github_checks=0;settings_isolated=$true;unicode_path=$true}
         }
     }

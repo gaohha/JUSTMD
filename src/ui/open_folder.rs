@@ -136,7 +136,7 @@ pub(super) unsafe fn show(owner: HWND, prefill: &Path) -> Option<PathBuf> {
     if let Ok(chosen) = pick_folder(owner, prefill) {
         return chosen;
     }
-    let dpi = GetDpiForWindow(owner).max(96) as i32;
+    let dpi = test_host::window_dpi(owner).max(96) as i32;
     let font = ui_font(dpi);
     let state = RefCell::new(Prompt {
         value: None,

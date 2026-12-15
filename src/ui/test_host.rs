@@ -27,6 +27,21 @@ pub(super) unsafe fn key_pressed(key: i32) -> bool {
     !STATE.with(|s| s.borrow().area.is_some()) && unsafe { GetKeyState(key) < 0 }
 }
 
+/// DPI of a window. Only inside the secondary-monitor test host may
+/// FEATHERMD_TEST_DPI (96..=288) stand in for the monitor, so scaling can be
+/// checked without changing the user's display settings.
+pub(super) unsafe fn window_dpi(hwnd: HWND) -> u32 {
+    if STATE.with(|s| s.borrow().area.is_some())
+        && let Some(v) = std::env::var("FEATHERMD_TEST_DPI")
+            .ok()
+            .and_then(|v| v.parse::<u32>().ok())
+            .filter(|v| (96..=288).contains(v))
+    {
+        return v;
+    }
+    unsafe { GetDpiForWindow(hwnd) }
+}
+
 impl Host {
     pub(super) unsafe fn start() -> Result<Self, String> {
         if std::env::var_os(ENV).is_none() {

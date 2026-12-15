@@ -266,7 +266,7 @@ impl About {
         );
         let area = monitor.rcWork;
         // Fit the complete modal dialog, including Close, even on a small work area.
-        let dpi = GetDpiForWindow(self.hwnd)
+        let dpi = test_host::window_dpi(self.hwnd)
             .max(96)
             .min(((area.right - area.left - 24).max(1) * 96 / WIDTH) as u32)
             .min(((area.bottom - area.top - 24).max(1) * 96 / logical_height) as u32)
@@ -695,7 +695,7 @@ pub(super) unsafe fn show(owner: HWND, theme: Theme) {
         owner,
         theme,
         system_dark: system_uses_dark_theme(),
-        fonts: Fonts::new(GetDpiForWindow(owner).max(96)),
+        fonts: Fonts::new(test_host::window_dpi(owner).max(96)),
         expanded: false,
         controls: Vec::new(),
     });

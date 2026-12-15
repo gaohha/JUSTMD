@@ -68,10 +68,11 @@ function Capture {
 function Links {
  Capture
  $height = [int](Query 1); $found = @(); $last = -100
+ $scale = [double](Query 3) / 96
  for ($y = 0; $y -lt $height; $y += 4) {
-  for ($x = 20; $x -lt 300; $x += 6) {
+  for ($x = 20; $x -lt [int](420 * $scale); $x += 6) {
    if ((Query 89 (Point $x $y)) -eq 1) {
-    if ($y - $last -gt 14) { $found += , @($x, ($y + 2)) }
+    if ($y - $last -gt (14 * $scale)) { $found += , @($x, ($y + 2)) }
     $last = $y
     break
    }

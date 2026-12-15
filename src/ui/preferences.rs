@@ -526,7 +526,7 @@ impl Prefs {
     }
     unsafe fn layout(&mut self, center: bool) {
         let old_ui =
-            std::mem::replace(&mut self.ui, Fonts::new(GetDpiForWindow(self.hwnd).max(96)));
+            std::mem::replace(&mut self.ui, Fonts::new(test_host::window_dpi(self.hwnd).max(96)));
         self.preview = Fonts::with_family(self.ui.dpi, self.draft.reading_font());
         self.caption();
         let mut bounds = self.rect(0, 0, WIDTH, HEIGHT);
@@ -1815,7 +1815,7 @@ pub(super) unsafe fn show(owner: HWND, settings: &Settings, page: usize) -> Opti
         dwICC: ICC_BAR_CLASSES,
     };
     InitCommonControlsEx(&classes);
-    let dpi = GetDpiForWindow(owner).max(96);
+    let dpi = test_host::window_dpi(owner).max(96);
     let state = RefCell::new(Prefs {
         hwnd: null_mut(),
         owner,
