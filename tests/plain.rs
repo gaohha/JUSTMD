@@ -1,4 +1,4 @@
-use feathermd::{
+use justmd::{
     document::SourceLine,
     highlight::Token,
     markdown::Kind,

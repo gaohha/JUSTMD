@@ -6,7 +6,7 @@
 
 **本机文件与设置。** JUSTMD 是只读 Markdown 阅读器。它在你的电脑上读取所选文档，不上传文档、设置或文件列表。没有账户、广告、分析遥测或自动崩溃上报。“编辑”只把当前文件路径交给你选择的外部编辑器，该编辑器的行为由它自己负责。
 
-设置保存在本机 INI 文件中（语言、外观、阅读字体、你选择的编辑器路径等）：优先使用 EXE 旁已有的 `FeatherMD.ini`，否则使用 `%APPDATA%\FeatherMD\settings.ini`（沿用旧文件名，便于保留已有设置）。商店版使用该包的 `LocalState\settings.ini`。退出应用后删除对应 INI 即可重置。
+设置保存在本机 INI 文件中（语言、外观、阅读字体、你选择的编辑器路径等）：优先使用 EXE 旁已有的 `JUSTMD.ini`，否则使用 `%APPDATA%\JUSTMD\settings.ini`（首次启动会把前身名字 FeatherMD 的同类文件复制过来，原文件不改动）。商店版使用该包的 `LocalState\settings.ini`。退出应用后删除对应 INI 即可重置。
 
 **不检查更新。** JUSTMD 不会联网检查、下载或安装更新。
 
@@ -20,7 +20,7 @@
 
 **Local documents and settings.** JUSTMD is a read-only Markdown viewer. It reads the documents you choose on your own computer and does not upload documents, settings or file lists. There are no accounts, ads, analytics telemetry or automatic crash reports. "Edit" only passes the current file path to the editor you chose, whose behaviour is its own.
 
-Settings live in a local INI file (language, appearance, reading font, your editor path and so on): an existing `FeatherMD.ini` beside the EXE if there is one, otherwise `%APPDATA%\FeatherMD\settings.ini` (the old file name is kept so existing settings carry over). The Store edition uses the package's `LocalState\settings.ini`. Close the app and delete the INI to reset.
+Settings live in a local INI file (language, appearance, reading font, your editor path and so on): an existing `JUSTMD.ini` beside the EXE if there is one, otherwise `%APPDATA%\JUSTMD\settings.ini` (on first start a file of the former name FeatherMD is copied over; the original is left untouched). The Store edition uses the package's `LocalState\settings.ini`. Close the app and delete the INI to reset.
 
 **No update checks.** JUSTMD never checks for, downloads or installs updates over the network.
 

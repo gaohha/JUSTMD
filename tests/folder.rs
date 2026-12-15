@@ -1,10 +1,9 @@
 //! Folder listings: what is read, how deep, and in what order.
-use feathermd::folder::{self, MAX_DEPTH};
+use justmd::folder::{self, MAX_DEPTH};
 use std::{fs, path::PathBuf};
 
 fn scratch(name: &str) -> PathBuf {
-    let dir =
-        std::env::temp_dir().join(format!("feathermd-folder-{}-{}", name, std::process::id()));
+    let dir = std::env::temp_dir().join(format!("justmd-folder-{}-{}", name, std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir

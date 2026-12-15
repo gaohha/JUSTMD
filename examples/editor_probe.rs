@@ -2,7 +2,7 @@
 //! working directory and arguments it received, then exits without a window.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 fn main() {
-    let Some(output) = std::env::var_os("FEATHERMD_EDITOR_PROBE") else {
+    let Some(output) = std::env::var_os("JUSTMD_EDITOR_PROBE") else {
         return;
     };
     let output = std::path::PathBuf::from(output);

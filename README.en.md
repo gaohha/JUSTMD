@@ -277,9 +277,9 @@ Mouse selection is **by character** in both the preview and source view (double-
 
 ### Settings file
 
-Settings go to %APPDATA%\FeatherMD\settings.ini and are saved on every change; the document itself is always read-only. Skin, opacity and editor are stored as `theme`, `opacity` and `editor`; showing images as `images` (`true` / `false`, default `false`); an empty `font_family` means the body font follows the interface language. The interface language is `language` (`system`, `zh-CN`, `zh-TW` or `en`; default `system`). Invalid values fall back to defaults, and UTF-8 files with a BOM are read too.
+Settings go to %APPDATA%\JUSTMD\settings.ini and are saved on every change; the document itself is always read-only. Skin, opacity and editor are stored as `theme`, `opacity` and `editor`; showing images as `images` (`true` / `false`, default `false`); an empty `font_family` means the body font follows the interface language. The interface language is `language` (`system`, `zh-CN`, `zh-TW` or `en`; default `system`). Invalid values fall back to defaults, and UTF-8 files with a BOM are read too.
 
-For portable settings, create an empty **FeatherMD.ini** next to the EXE; settings are then kept in that file. A single-file setup does not need it. Recent files and document text are never written to settings.
+For portable settings, create an empty **JUSTMD.ini** next to the EXE; settings are then kept in that file. A single-file setup does not need it. Recent files and document text are never written to settings.
 
 ## What it reads, and its limits
 

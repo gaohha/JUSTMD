@@ -1,6 +1,6 @@
 //! Hostile or broken formulas must not overflow the stack: the reader parses
 //! them on its UI thread (1 MiB stack), and a crash there would lose the window.
-use feathermd::math::{self, Metrics};
+use justmd::math::{self, Metrics};
 
 struct Fake;
 impl Metrics for Fake {

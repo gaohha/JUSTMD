@@ -1,4 +1,4 @@
-param([string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Document = "$PSScriptRoot\..\docs\demo.md", [string]$Output = "$PSScriptRoot\..\test-artifacts", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+param([string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Document = "$PSScriptRoot\..\docs\demo.md", [string]$Output = "$PSScriptRoot\..\test-artifacts", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type -AssemblyName System.Drawing
@@ -19,17 +19,17 @@ public static class NativeSmoke {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowTextW(IntPtr hwnd,string text);
  [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr process,uint flags);
  public struct Rect { public int Left,Top,Right,Bottom; }
- public static IntPtr Find(uint pid) {IntPtr found=IntPtr.Zero;EnumWindows((h,d)=>{uint p;GetWindowThreadProcessId(h,out p);var cls=new System.Text.StringBuilder(128);GetClassNameW(h,cls,128);if(p==pid&&cls.ToString()=="FeatherMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;}
+ public static IntPtr Find(uint pid) {IntPtr found=IntPtr.Zero;EnumWindows((h,d)=>{uint p;GetWindowThreadProcessId(h,out p);var cls=new System.Text.StringBuilder(128);GetClassNameW(h,cls,128);if(p==pid&&cls.ToString()=="JUSTMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;}
 }
 "@
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Exe=(Resolve-Path -LiteralPath $Exe).Path
 $Document=(Resolve-Path -LiteralPath $Document).Path
 # Portable test settings keep the user's AppData settings untouched.
-$ini=Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini=Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if(Test-Path -LiteralPath $ini){throw 'Refusing to overwrite existing portable settings'}
 Set-Content -LiteralPath $ini -Value "theme=light`nfont_size=18`nlanguage=zh-CN" -Encoding utf8
-$env:FEATHERMD_TEST_SNAPSHOT=Join-Path (Resolve-Path -LiteralPath $Output).Path "snapshot.bmp"
+$env:JUSTMD_TEST_SNAPSHOT=Join-Path (Resolve-Path -LiteralPath $Output).Path "snapshot.bmp"
 $process=$null
 try {
  $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -48,7 +48,7 @@ try {
  Write-Output ('ROWS='+[NativeSmoke]::SendMessageW($window,0x802a,[IntPtr]2,[IntPtr]::Zero)+' DPI='+[NativeSmoke]::SendMessageW($window,0x802a,[IntPtr]3,[IntPtr]::Zero))
  function Capture([string]$name){
   if([NativeSmoke]::SendMessageW($window,0x802a,[IntPtr]4,[IntPtr]::Zero) -ne [IntPtr]1){throw 'Internal GDI capture failed'}
-  $bmp=[Drawing.Bitmap]::new($env:FEATHERMD_TEST_SNAPSHOT)
+  $bmp=[Drawing.Bitmap]::new($env:JUSTMD_TEST_SNAPSHOT)
   $bmp.Save((Join-Path $Output ($name+'.png')),[Drawing.Imaging.ImageFormat]::Png)
   # The outline is at the left and Find's results at the right: sample the gutter
   # just left of the reading column.
@@ -119,7 +119,7 @@ try {
 } finally {
  if($process -and -not $process.HasExited){[void][NativeSmoke]::PostMessageW($window,0x10,[IntPtr]::Zero,[IntPtr]::Zero);if(-not $process.WaitForExit(5000)){$process.Kill();throw "Reader failed to exit cleanly"}}
  Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue
- Remove-Item Env:\FEATHERMD_TEST_SNAPSHOT -ErrorAction SilentlyContinue
+ Remove-Item Env:\JUSTMD_TEST_SNAPSHOT -ErrorAction SilentlyContinue
 }
 
 . "$PSScriptRoot/verify-ui-test-host.ps1" -Output $Output -SecondaryMonitor:$SecondaryMonitor

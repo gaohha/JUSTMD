@@ -1,4 +1,4 @@
-use feathermd::scrollbar::ScrollTrack;
+use justmd::scrollbar::ScrollTrack;
 
 #[test]
 fn huge_files_reach_both_endpoints_without_truncation() {

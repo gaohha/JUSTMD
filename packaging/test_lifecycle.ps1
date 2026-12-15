@@ -19,9 +19,9 @@ $SignTool=(Resolve-Path -LiteralPath $SignTool).Path
 $Output=[IO.Path]::GetFullPath($Output)
 $prefix=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\'
 if(-not $Output.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $Output)){throw 'Use a new RUNNER_TEMP output directory'}
-if(Get-AppxPackage -Name FeatherMD.StoreTest){throw 'Test package already installed'}
+if(Get-AppxPackage -Name JUSTMD.StoreTest){throw 'Test package already installed'}
 New-Item -ItemType Directory -Path $Output | Out-Null
-$private=Join-Path $env:RUNNER_TEMP ('feathermd-signing-'+[Guid]::NewGuid().ToString('N'))
+$private=Join-Path $env:RUNNER_TEMP ('justmd-signing-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $private | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 Add-Type @'
@@ -79,7 +79,7 @@ public static class PackageActivation {
  public static string Title(IntPtr hwnd){var s=new StringBuilder(1024);GetWindowTextW(hwnd,s,s.Capacity);return s.ToString();}
  public static IntPtr Find(uint pid){IntPtr found=IntPtr.Zero;
   EnumWindows((h,d)=>{uint p;GetWindowThreadProcessId(h,out p);var s=new StringBuilder(128);GetClassNameW(h,s,s.Capacity);
-   if(p==pid && s.ToString()=="FeatherMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;
+   if(p==pid && s.ToString()=="JUSTMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;
  }
  public static string Open(string id,string exe,string path){
   IShellItem item=null;IDataObject data=null;IEnumAssocHandlers handlers=null;IAssocHandler selected=null;
@@ -117,7 +117,7 @@ function Identity([string]$file) {
         if(-not $entry){throw 'No package manifest'}
         $reader=[IO.StreamReader]::new($entry.Open())
         try{$xml=[xml]$reader.ReadToEnd()}finally{$reader.Dispose()}
-        if($xml.Package.Identity.Name -ne 'FeatherMD.StoreTest' -or $xml.Package.Identity.Publisher -ne 'CN=FeatherMD Store Test'){throw 'Only the test identity is allowed'}
+        if($xml.Package.Identity.Name -ne 'JUSTMD.StoreTest' -or $xml.Package.Identity.Publisher -ne 'CN=JUSTMD Store Test'){throw 'Only the test identity is allowed'}
         return [version]$xml.Package.Identity.Version
     } finally {$zip.Dispose()}
 }
@@ -186,7 +186,7 @@ function Evidence([string]$file,[string]$message,[int[]]$before,[datetime]$since
         } finally {$graphics.Dispose();$bitmap.Dispose()}
         $evidence.capture="activation$ext.png"
     } catch {$evidence.capture="capture failed: $($_.Exception.Message)"}
-    $readers=@(Get-Process -Name FeatherMD -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $before })
+    $readers=@(Get-Process -Name JUSTMD -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $before })
     $evidence.new_readers=$readers.Count
     $readers | Stop-Process -Force -ErrorAction SilentlyContinue
     $control=$null
@@ -209,7 +209,7 @@ function Evidence([string]$file,[string]$message,[int[]]$before,[datetime]$since
     return $evidence
 }
 try {
-    $cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=FeatherMD Store Test' -KeyUsage DigitalSignature -KeyExportPolicy NonExportable -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(2) -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
+    $cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=JUSTMD Store Test' -KeyUsage DigitalSignature -KeyExportPolicy NonExportable -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(2) -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
     $cer=Join-Path $private 'test.cer'
     Export-Certificate -Cert $cert -FilePath $cer | Out-Null
     Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
@@ -218,32 +218,32 @@ try {
     $result.stage='install'
     Add-AppxPackage -Path $signed
     $installed=$true
-    $app=Get-AppxPackage -Name FeatherMD.StoreTest
+    $app=Get-AppxPackage -Name JUSTMD.StoreTest
     if(-not $app -or [version]$app.Version -ne $v1){throw 'Initial package not installed'}
     $family=$app.PackageFamilyName
     $result.family=$family
-    $exe=Join-Path $app.InstallLocation 'FeatherMD.exe'
+    $exe=Join-Path $app.InstallLocation 'JUSTMD.exe'
     $result.stage='shell-file-activation'
     $activated=@(); $failures=[ordered]@{}; $pickers=[ordered]@{}
     # Both declared groups, and the format each opens as (0 Markdown, 1 text, 2 log).
     # Interleaved, and every extension is tried, so a failure shows whether it
     # follows the extension, its group or the number of activations.
     $formats=[ordered]@{'.md'=0;'.txt'=1;'.markdown'=0;'.log'=2;'.mdown'=0;'.text'=1;'.mkd'=0}
-    $groups=[ordered]@{'feathermd.markdown'=@('.md','.markdown','.mdown','.mkd');'feathermd.plaintext'=@('.txt','.text','.log')}
+    $groups=[ordered]@{'justmd.markdown'=@('.md','.markdown','.mdown','.mkd');'justmd.plaintext'=@('.txt','.text','.log')}
     $defaults=Defaults @($formats.Keys)
     $result.defaults=$defaults
     foreach($ext in $formats.Keys) {
         $file=Join-Path $Output (([string][char]0x9605)+([string][char]0x8bfb)+' spaced file'+$ext)
         [IO.File]::WriteAllText($file,"# Shell activation`n`nUnicode and spaces.`n",[Text.UTF8Encoding]::new($false))
-        $before=@(Get-Process -Name FeatherMD -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
+        $before=@(Get-Process -Name JUSTMD -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
         $openWith=@(Get-Process -Name OpenWith -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
         $since=(Get-Date).AddSeconds(-1)
         $process=$null; $window=[IntPtr]::Zero
         try {
             # Desktop FTAs receive command-line parameters, not a UWP Windows.File event.
-            $result.shell_handlers += [PackageActivation]::Open("$family!FeatherMD",$exe,$file)
+            $result.shell_handlers += [PackageActivation]::Open("$family!JUSTMD",$exe,$file)
             for($i=0;$i -lt 400;$i++) {
-                $created=@(Get-Process -Name FeatherMD -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $before -and $_.Path -eq $exe })
+                $created=@(Get-Process -Name JUSTMD -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $before -and $_.Path -eq $exe })
                 if($created.Count -gt 1){throw 'Shell created more than one matching reader'}
                 if($created.Count -eq 1){$process=$created[0];break}
                 Start-Sleep -Milliseconds 25
@@ -305,13 +305,13 @@ try {
     $hash=(Get-FileHash -LiteralPath $ini).Hash
     $result.stage='upgrade'
     Add-AppxPackage -Path $signedUpgrade
-    $updated=Get-AppxPackage -Name FeatherMD.StoreTest
+    $updated=Get-AppxPackage -Name JUSTMD.StoreTest
     if([version]$updated.Version -ne $v2 -or $updated.PackageFamilyName -ne $family){throw 'Upgrade identity/version mismatch'}
     if((Get-FileHash -LiteralPath $ini).Hash -ne $hash){throw 'Upgrade lost settings'}
     $result.stage='uninstall'
     Remove-AppxPackage -Package $updated.PackageFullName
     $installed=$false
-    if(Get-AppxPackage -Name FeatherMD.StoreTest){throw 'Package remains after uninstall'}
+    if(Get-AppxPackage -Name JUSTMD.StoreTest){throw 'Package remains after uninstall'}
     $result.installed_tested=$true
     $result.result='PASS'
     $result.stage='complete'
@@ -319,7 +319,7 @@ try {
     $result.error=$_.Exception.Message
     throw
 } finally {
-    if($installed){try{Get-AppxPackage -Name FeatherMD.StoreTest | Remove-AppxPackage}catch{$cleanupErrors+=$_.Exception.Message}}
+    if($installed){try{Get-AppxPackage -Name JUSTMD.StoreTest | Remove-AppxPackage}catch{$cleanupErrors+=$_.Exception.Message}}
     if($cert){
         foreach($store in @('Cert:\LocalMachine\TrustedPeople','Cert:\CurrentUser\My')){
             try{Remove-Item -LiteralPath "$store\$($cert.Thumbprint)" -ErrorAction Stop}catch{$cleanupErrors+=$_.Exception.Message}

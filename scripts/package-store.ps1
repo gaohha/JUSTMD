@@ -15,7 +15,7 @@ Push-Location $root
 try {
     & cargo +stable-x86_64-pc-windows-msvc build --release --locked --features store --target-dir target/store
     if($LASTEXITCODE){throw 'Store build failed'}
-    $args=@('packaging/msix.py','--binary','target/store/release/feathermd.exe','--output',$outputPath,'--version',$Version,'--makeappx',$MakeAppx)
+    $args=@('packaging/msix.py','--binary','target/store/release/justmd.exe','--output',$outputPath,'--version',$Version,'--makeappx',$MakeAppx)
     if($TestIdentity){$args+='--test-identity'}else{$args+=@('--identity',$Identity)}
     & $Python @args
     if($LASTEXITCODE){throw 'MSIX packaging failed'}

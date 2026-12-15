@@ -1,7 +1,7 @@
 """Build an unsigned MSIX from a static-CRT Store binary. No signing/installing.
 
 Requires Pillow only for build-time icon resources, not at runtime.
-Production identity JSON must come from FeatherMD's Partner Center identity page.
+Production identity JSON must come from JUSTMD's Partner Center identity page.
 """
 import argparse
 import hashlib
@@ -23,8 +23,8 @@ NS = {"f": "http://schemas.microsoft.com/appx/manifest/foundation/windows10",
 for prefix, namespace in NS.items():
     ET.register_namespace("" if prefix == "f" else prefix, namespace)
 
-TEST_IDENTITY = {"name": "FeatherMD.StoreTest", "publisher": "CN=FeatherMD Store Test",
-                 "publisher_display_name": "FeatherMD Test", "display_name": "FeatherMD (Test)"}
+TEST_IDENTITY = {"name": "JUSTMD.StoreTest", "publisher": "CN=JUSTMD Store Test",
+                 "publisher_display_name": "JUSTMD Test", "display_name": "JUSTMD (Test)"}
 SIZES = {"StoreLogo": 50, "Square44x44Logo": 44, "Square150x150Logo": 150}
 FILES = ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/PRIVACY.md"]
 
@@ -51,7 +51,7 @@ def validate_identity(identity, production=False):
     if production and (identity["name"] == TEST_IDENTITY["name"] or
                        identity["publisher"] == TEST_IDENTITY["publisher"] or
                        identity.get("partner_center_verified") is not True):
-        raise ValueError("Production packaging requires verified FeatherMD Partner Center identity")
+        raise ValueError("Production packaging requires verified JUSTMD Partner Center identity")
     return identity
 
 
@@ -62,7 +62,7 @@ def verify_binary(path):
     pe = struct.unpack_from("<I", data, 60)[0]
     if data[pe:pe+6] != b"PE\0\0\x64\x86":
         raise ValueError("Only x64 PE executables are supported")
-    if b"FEATHERMD_STORE_CHANNEL_V1" not in data:
+    if b"JUSTMD_STORE_CHANNEL_V1" not in data:
         raise ValueError("Build with --features store; refusing a portable binary")
     # Inspect the PE import table rather than searching arbitrary binary strings.
     optional = pe + 24
@@ -117,7 +117,7 @@ def prepare(binary, output, identity, package_version):
     layout = output / "layout"
     (layout / "Assets").mkdir(parents=True)
     tree.write(layout / "AppxManifest.xml", encoding="utf-8", xml_declaration=True)
-    shutil.copy2(binary, layout / "FeatherMD.exe")
+    shutil.copy2(binary, layout / "JUSTMD.exe")
     for relative in FILES:
         dest = layout / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -162,7 +162,7 @@ def main():
     validate_identity(identity, production=not args.test_identity)
     output = args.output.resolve()
     layout, imports = prepare(args.binary.resolve(), output, identity, args.version)
-    package = output / f"FeatherMD-{args.version}-x64{'-TEST' if args.test_identity else ''}.msix"
+    package = output / f"JUSTMD-{args.version}-x64{'-TEST' if args.test_identity else ''}.msix"
     subprocess.run([args.makeappx, "pack", "/d", str(layout), "/p", str(package), "/o"], check=True)
     verify_archive(package, layout)
     digest = hashlib.sha256(package.read_bytes()).hexdigest()

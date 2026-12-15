@@ -1,7 +1,7 @@
 //! External editing. JUSTMD stays read-only: "Edit" hands the current
 //! document to the user's chosen application as one quoted argument.
 //! Based on FeatherMD by lianzy (MIT).
-use feathermd::{i18n::tr, settings::Editor};
+use justmd::{i18n::tr, settings::Editor};
 use std::{
     io,
     os::windows::ffi::OsStrExt,

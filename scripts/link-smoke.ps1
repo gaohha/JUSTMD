@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\links", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\links", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 # Links to other files: Markdown, text and log files open in the reader (Backspace
 # returns); programs, scripts and missing files never run and never empty the page.
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ public static class LinkSmoke {
  public static string Title(IntPtr hwnd) { var s = new StringBuilder(512); GetWindowTextW(hwnd, s, s.Capacity); return s.ToString(); }
  public static IntPtr Find(uint pid) {
   IntPtr found = IntPtr.Zero;
-  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "FeatherMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
+  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "JUSTMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
   return found;
  }
 }
@@ -28,7 +28,7 @@ public static class LinkSmoke {
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $utf8 = [Text.UTF8Encoding]::new($false)
 $snapshot = Join-Path $Output 'links.bmp'
@@ -90,7 +90,7 @@ function Check([bool]$ok, [string]$what) { if (-not $ok) { throw "FAILED: $what 
 try {
  [IO.File]::WriteAllText($ini, "theme=$Theme`nlanguage=zh-CN`nfont_size=16`n", $utf8)
  $createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  $process = Start-Process -FilePath $Exe -ArgumentList ('"' + $a + '"') -WindowStyle Hidden -PassThru
  for ($i = 0; $i -lt 200 -and $window -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 25; $window = [LinkSmoke]::Find($process.Id) }
  if ($window -eq [IntPtr]::Zero) { throw 'Reader window not created' }

@@ -296,7 +296,7 @@ fn word_in(units: &[u16], unit: usize) -> (usize, usize) {
     if byte == text.len() {
         byte = text.char_indices().next_back().map_or(0, |(i, _)| i);
     }
-    let (a, b) = feathermd::text::word_at(&text, byte);
+    let (a, b) = justmd::text::word_at(&text, byte);
     let units_to = |end: usize| text[..end].chars().map(char::len_utf16).sum::<usize>();
     (units_to(a), units_to(b))
 }
@@ -322,7 +322,7 @@ mod tests {
             end: start + 100,
             runs,
             height: 20,
-            kind: feathermd::markdown::Kind::Paragraph,
+            kind: justmd::markdown::Kind::Paragraph,
             unit,
             table: None,
             baseline: 15,
@@ -353,7 +353,7 @@ mod tests {
             text.extend(cell.encode_utf16());
         }
         let mut line = row(start, 0, runs.iter().map(|&(_, t, x)| run(t, x)).collect());
-        line.kind = feathermd::markdown::Kind::Table;
+        line.kind = justmd::markdown::Kind::Table;
         line.table = Some(TableLine {
             edges: Rc::from(edges),
             header: false,
@@ -523,7 +523,7 @@ mod tests {
     #[test]
     fn laid_out_table_lines_match_their_selection_text() {
         use crate::layout::{Fonts, Layout, Picture, View};
-        use feathermd::{document::SourceLine, markdown, settings::Settings};
+        use justmd::{document::SourceLine, markdown, settings::Settings};
         use windows_sys::Win32::Graphics::Gdi::{CreateCompatibleDC, DeleteDC};
         let source = [
             "| 快捷键 | 说明 |",
@@ -621,7 +621,7 @@ mod tests {
     #[test]
     fn plain_text_and_log_pages_keep_their_lines_when_laid_out() {
         use crate::layout::{Fonts, Layout, Picture, View};
-        use feathermd::{
+        use justmd::{
             document::SourceLine,
             markdown::{self, Kind},
             plain::{self, Format},
@@ -695,7 +695,7 @@ mod tests {
                 .find(|r| r.text == "ERROR".encode_utf16().collect::<Vec<_>>());
             assert_eq!(
                 level.and_then(|r| r.token),
-                Some(feathermd::highlight::Token::Deleted)
+                Some(justmd::highlight::Token::Deleted)
             );
             // A tab shows as four spaces, and the preview copies what it shows.
             assert_eq!(

@@ -1,7 +1,7 @@
 //! Formulas inside Markdown: where a formula starts and ends, and what stays
 //! literal. The summary line (`cargo test --test math_markdown -- --nocapture`) is
 //! metric M2 of 测试记录.md.
-use feathermd::{
+use justmd::{
     document::SourceLine,
     markdown::{self, Block, Kind, Span},
 };

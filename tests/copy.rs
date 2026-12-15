@@ -1,5 +1,5 @@
 //! Copy buttons: which preview blocks form one box and what each box copies.
-use feathermd::{
+use justmd::{
     document::SourceLine,
     markdown::{self, BoxKind, BoxRange},
     text,

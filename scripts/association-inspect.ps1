@@ -1,4 +1,4 @@
-param([string]$Extension = '.md', [switch]$RequireFeatherMD)
+param([string]$Extension = '.md', [switch]$RequireJUSTMD)
 # Read-only probe: query the same Shell association handlers used by Open With.
 $ErrorActionPreference = 'Stop'
 Add-Type @"
@@ -41,7 +41,7 @@ public static class AssociationInspect {
 "@
 $handlers = [AssociationInspect]::Names($Extension)
 $handlers | Write-Output
-if ($RequireFeatherMD -and -not ($handlers -match 'FeatherMD')) {
- throw "FAIL: Windows Shell does not offer FeatherMD for $Extension"
+if ($RequireJUSTMD -and -not ($handlers -match 'JUSTMD')) {
+ throw "FAIL: Windows Shell does not offer JUSTMD for $Extension"
 }
-if ($RequireFeatherMD) { Write-Output "PASS: Windows Shell offers FeatherMD for $Extension (not proof of default selection or Settings UI)" }
+if ($RequireJUSTMD) { Write-Output "PASS: Windows Shell offers JUSTMD for $Extension (not proof of default selection or Settings UI)" }

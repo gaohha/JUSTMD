@@ -13,8 +13,8 @@ fn main() {
     {
         let path = std::env::args_os().nth(1).map(std::path::PathBuf::from);
         if let Err(error) = ui::run(path) {
-            if std::env::var_os("FEATHERMD_TEST_SECONDARY_MONITOR").is_some() {
-                if let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+            if std::env::var_os("JUSTMD_TEST_SECONDARY_MONITOR").is_some() {
+                if let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
                     let _ = std::fs::write(
                         std::path::PathBuf::from(path).with_file_name("test-host-error.txt"),
                         &error,
@@ -22,7 +22,7 @@ fn main() {
                 }
                 return;
             }
-            let text: Vec<u16> = feathermd::i18n::trf("JUSTMD 启动失败：{}", &[&error])
+            let text: Vec<u16> = justmd::i18n::trf("JUSTMD 启动失败：{}", &[&error])
                 .encode_utf16()
                 .chain(Some(0))
                 .collect();

@@ -4,7 +4,7 @@ There is no native Linux build of JUSTMD (the UI is GDI/GDI+/WinHTTP). This only
 wraps the Windows release exe so that `justmd file.md` starts it under Wine.
 Pure standard library, so it runs on Windows without dpkg.
 
-    python packaging/deb/build-deb.py --exe target/release/feathermd.exe \
+    python packaging/deb/build-deb.py --exe target/release/justmd.exe \
         --icon icon-64.png --version 0.1.0 --out dist
 """
 

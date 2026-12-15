@@ -2,7 +2,7 @@
 //! coloured code, drawn from the bounded layout of the visible rows only.
 use super::chrome::{chrome_round, mix};
 use super::*;
-use feathermd::highlight::Token;
+use justmd::highlight::Token;
 
 impl Palette {
     /// Code-token colours, harmonised with each skin's text colour.
@@ -140,7 +140,7 @@ impl App {
             return Some(at - before);
         }
         // Not listed: count in the line itself (UTF-8 text keeps its byte offsets).
-        if page.encoding != feathermd::encoding::Encoding::Utf8 || page.invalid_utf8 {
+        if page.encoding != justmd::encoding::Encoding::Utf8 || page.invalid_utf8 {
             return None;
         }
         let line = line_of(&page.lines, start)?;
@@ -620,7 +620,7 @@ impl App {
         dc: HDC,
         x: i32,
         baseline: i32,
-        formula: &feathermd::math::Formula,
+        formula: &justmd::math::Formula,
         fonts: &mut Fonts,
         color: COLORREF,
     ) {

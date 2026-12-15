@@ -17,7 +17,7 @@ pub fn identity() -> &'static Identity {
 pub fn store() -> bool {
     if cfg!(feature = "store") {
         // The packer rejects a portable binary, even if somebody renames it.
-        std::hint::black_box("FEATHERMD_STORE_CHANNEL_V1");
+        std::hint::black_box("JUSTMD_STORE_CHANNEL_V1");
         true
     } else {
         !matches!(identity(), Identity::Portable)
@@ -71,7 +71,7 @@ pub fn data_path(id: &Identity, local: PathBuf) -> io::Result<PathBuf> {
             .join("LocalState")
             .join("settings.ini")),
         Identity::Portable => Ok(local
-            .join("FeatherMD")
+            .join("JUSTMD")
             .join("StorePreview")
             .join("settings.ini")),
         _ => Err(io::Error::other(
@@ -123,10 +123,10 @@ pub const STORE_LIBRARY: &str = "ms-windows-store://downloadsandupdates";
 pub fn default_apps_uri(id: &Identity) -> String {
     match id {
         Identity::Package(family) if valid_family(family) => {
-            format!("ms-settings:defaultapps?registeredAUMID={family}%21FeatherMD")
+            format!("ms-settings:defaultapps?registeredAUMID={family}%21JUSTMD")
         }
         Identity::Portable if !cfg!(feature = "store") => {
-            "ms-settings:defaultapps?registeredAppUser=FeatherMD".into()
+            "ms-settings:defaultapps?registeredAppUser=JUSTMD".into()
         }
         _ => "ms-settings:defaultapps".into(),
     }
@@ -139,10 +139,10 @@ mod tests {
     #[test]
     fn packaged_data_is_private_and_identity_errors_do_not_fall_back() {
         let local = PathBuf::from("local");
-        let package = Identity::Package("Example.FeatherMD_abc123".into());
+        let package = Identity::Package("Example.JUSTMD_abc123".into());
         assert_eq!(
             data_path(&package, local.clone()).unwrap(),
-            local.join("Packages/Example.FeatherMD_abc123/LocalState/settings.ini")
+            local.join("Packages/Example.JUSTMD_abc123/LocalState/settings.ini")
         );
         assert_ne!(
             data_path(&package, local.clone()).unwrap(),
@@ -157,8 +157,8 @@ mod tests {
     #[test]
     fn defaults_target_the_packaged_application_not_a_versioned_exe() {
         assert_eq!(
-            default_apps_uri(&Identity::Package("Example.FeatherMD_abc123".into())),
-            "ms-settings:defaultapps?registeredAUMID=Example.FeatherMD_abc123%21FeatherMD"
+            default_apps_uri(&Identity::Package("Example.JUSTMD_abc123".into())),
+            "ms-settings:defaultapps?registeredAUMID=Example.JUSTMD_abc123%21JUSTMD"
         );
         assert_eq!(
             default_apps_uri(&Identity::Unavailable),

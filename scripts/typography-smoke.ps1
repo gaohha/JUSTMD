@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\typography", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\typography", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type -AssemblyName System.Drawing
@@ -53,11 +53,11 @@ $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($Exe).FileVersion
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $process = $null; $window = [IntPtr]::Zero; $dialog = [IntPtr]::Zero; $confirmation = [IntPtr]::Zero
 $snapshot = Join-Path $Output 'typography.bmp'
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $createdIni = $false
 $oldDpi = [FontSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 function WaitWindow([string]$class, [string]$title) {
@@ -109,7 +109,7 @@ function StableGdi {
  return $min
 }
 try {
- $env:FEATHERMD_TEST_SNAPSHOT=$snapshot
+ $env:JUSTMD_TEST_SNAPSHOT=$snapshot
  [IO.File]::WriteAllText($ini,"theme=$Theme
 font_family=Microsoft YaHei UI
 font_size=18
@@ -117,7 +117,7 @@ language=zh-CN
 ",[Text.UTF8Encoding]::new($false));$createdIni=$true
  $doc=(Resolve-Path "$PSScriptRoot\..\docs\demo.md").Path
  $process=Start-Process -FilePath $Exe -ArgumentList @('"'+$doc+'"') -WindowStyle Hidden -PassThru
- $window=WaitWindow 'FeatherMD.Native.Reader' $null
+ $window=WaitWindow 'JUSTMD.Native.Reader' $null
  Start-Sleep -Milliseconds 250
  Capture $window 'reading-before.png'
  OpenFonts
@@ -183,7 +183,7 @@ language=zh-CN
  } finally {$a.Dispose();$b.Dispose()}
  Post $window 0x10 0;if(-not $process.WaitForExit(5000)){throw 'Reader failed to close'}
  $process=Start-Process -FilePath $Exe -ArgumentList @('"'+$doc+'"') -WindowStyle Hidden -PassThru
- $window=WaitWindow 'FeatherMD.Native.Reader' $null
+ $window=WaitWindow 'JUSTMD.Native.Reader' $null
  if((ReadSize) -ne 22){throw 'Size not restored on restart'}
  OpenFonts
  if([FontSmoke]::Text([FontSmoke]::GetDlgItem($dialog,1101)) -ne 'Segoe UI'){throw 'Font not restored on restart'}
@@ -194,7 +194,7 @@ language=zh-CN
 } finally {
  if($dialog -ne [IntPtr]::Zero -and [FontSmoke]::IsWindow($dialog)){Post $dialog 0x10 0;Start-Sleep -Milliseconds 100}
  if($process -and -not $process.HasExited){Post $window 0x10 0;if(-not $process.WaitForExit(5000)){$process.Kill()}}
- $env:FEATHERMD_TEST_SNAPSHOT=$oldSnapshot
+ $env:JUSTMD_TEST_SNAPSHOT=$oldSnapshot
  if($createdIni){Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue}
  if($oldDpi -ne [IntPtr]::Zero){[void][FontSmoke]::SetThreadDpiAwarenessContext($oldDpi)}
 }

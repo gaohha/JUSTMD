@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Path $dist -Force | Out-Null
 if((Get-Item -LiteralPath $dist).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Refusing a linked package directory'}
 $archive=Join-Path $dist "JUSTMD-$Version-windows-x64.zip"
 if(Test-Path -LiteralPath $archive){throw "Archive already exists: $archive"}
-$exe=Join-Path $root 'target\release\feathermd.exe'
+$exe=Join-Path $root 'target\release\justmd.exe'
 if(-not (Test-Path -LiteralPath $exe)){throw 'Build a release with the MSVC toolchain first'}
 Copy-Item -LiteralPath $exe -Destination (Join-Path $dist 'JUSTMD.exe')
 $readmes=@('README.md','README.zh-TW.md','README.en.md')

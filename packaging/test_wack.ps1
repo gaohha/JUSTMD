@@ -13,12 +13,12 @@ $PackageReport = (Resolve-Path -LiteralPath $PackageReport).Path
 $build = Get-Content -LiteralPath $PackageReport -Raw | ConvertFrom-Json
 $name = $build.identity.name
 $publisher = $build.identity.publisher
-$testIdentity = $build.test_only -eq $true -and $name -eq 'FeatherMD.StoreTest' -and $publisher -eq 'CN=FeatherMD Store Test'
-# Production values were verified on FeatherMD's own Partner Center identity page.
-$productionIdentity = $build.test_only -eq $false -and $name -eq 'ice.FeatherMD' -and
+$testIdentity = $build.test_only -eq $true -and $name -eq 'JUSTMD.StoreTest' -and $publisher -eq 'CN=JUSTMD Store Test'
+# Production values were verified on JUSTMD's own Partner Center identity page.
+$productionIdentity = $build.test_only -eq $false -and $name -eq 'ice.JUSTMD' -and
     $publisher -eq 'CN=56079E3F-5861-4D9C-B9C3-93F76224C42E'
 if (-not $testIdentity -and -not $productionIdentity) {
-    throw 'Only the FeatherMD test identity or verified FeatherMD production identity is allowed.'
+    throw 'Only the JUSTMD test identity or verified JUSTMD production identity is allowed.'
 }
 if ($productionIdentity -and $build.identity.partner_center_verified -ne $true) {
     throw 'Production metadata must be explicitly verified with Partner Center.'
@@ -32,12 +32,12 @@ if (-not $Output.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or 
     throw 'Reports must use a new RUNNER_TEMP directory.'
 }
 if (Get-AppxPackage -Name $name) { throw 'Refusing to disturb an existing test package.' }
-if (@(Get-ChildItem Env: | Where-Object Name -Like 'FEATHERMD_TEST_*').Count) {
+if (@(Get-ChildItem Env: | Where-Object Name -Like 'JUSTMD_TEST_*').Count) {
     throw 'Test overrides must not contaminate WACK.'
 }
 New-Item -ItemType Directory -Path $Output | Out-Null
 # Private signing material and signed copies are never uploaded with reports.
-$private = Join-Path $env:RUNNER_TEMP ('feathermd-wack-private-' + [Guid]::NewGuid().ToString('N'))
+$private = Join-Path $env:RUNNER_TEMP ('justmd-wack-private-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $private | Out-Null
 $cert = $null
 $mayBeInstalled = $false
@@ -93,7 +93,7 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $payload = Join-Path $private 'payload'
     [IO.Compression.ZipFile]::ExtractToDirectory($Package, $payload)
-    Assert-Hash (Join-Path $payload 'FeatherMD.exe') $build.binary_sha256
+    Assert-Hash (Join-Path $payload 'JUSTMD.exe') $build.binary_sha256
     $manifest = Join-Path $payload 'AppxManifest.xml'
     [xml]$xml = Get-Content -LiteralPath $manifest -Raw
     if ($xml.Package.Identity.Name -ne $name -or $xml.Package.Identity.Publisher -ne $publisher -or
@@ -121,7 +121,7 @@ try {
     $cer = Join-Path $private 'test.cer'
     Export-Certificate -Cert $cert -FilePath $cer | Out-Null
     Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-    $signed = Join-Path $private 'FeatherMD-test-only.msix'
+    $signed = Join-Path $private 'JUSTMD-test-only.msix'
     Copy-Item -LiteralPath $Package -Destination $signed
     $code = Run $sign.FullName ('sign /fd SHA256 /sha1 ' + $cert.Thumbprint + ' "' + $signed + '"') 'sign' 120
     if ($code -ne 0) { throw "Test signing failed: $code" }
@@ -129,7 +129,7 @@ try {
     if ($code -ne 0) { throw "Test signature verification failed: $code" }
     $signedPayload = Join-Path $private 'signed-payload'
     [IO.Compression.ZipFile]::ExtractToDirectory($signed, $signedPayload)
-    Assert-Hash (Join-Path $signedPayload 'FeatherMD.exe') $build.binary_sha256
+    Assert-Hash (Join-Path $signedPayload 'JUSTMD.exe') $build.binary_sha256
     Assert-Hash (Join-Path $signedPayload 'AppxManifest.xml') (Get-FileHash -LiteralPath $manifest).Hash
     $state.signed_copy_sha256 = (Get-FileHash -LiteralPath $signed).Hash
     $state.stage = 'wack'

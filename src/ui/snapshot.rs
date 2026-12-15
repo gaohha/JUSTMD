@@ -2,7 +2,7 @@
 use super::*;
 
 pub(super) unsafe fn capture(hwnd: HWND, draw: impl FnOnce(HDC)) -> bool {
-    let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") else {
+    let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") else {
         return false;
     };
     let mut client = RECT::default();
@@ -58,13 +58,13 @@ pub(super) unsafe fn capture(hwnd: HWND, draw: impl FnOnce(HDC)) -> bool {
 
 // Test diagnostics for translated text that does not fit. Painted text is checked
 // where it is drawn (`clip`); STATIC controls are measured on request. Nothing is
-// recorded unless FEATHERMD_TEST_SNAPSHOT is set.
+// recorded unless JUSTMD_TEST_SNAPSHOT is set.
 thread_local! {
     static CLIPPED: std::cell::RefCell<Vec<(usize, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 fn testing() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("FEATHERMD_TEST_SNAPSHOT").is_some())
+    *ON.get_or_init(|| std::env::var_os("JUSTMD_TEST_SNAPSHOT").is_some())
 }
 /// Forget what `owner` recorded; call before it paints again.
 pub(super) fn clear_clips(owner: HWND) {
@@ -147,7 +147,7 @@ unsafe fn overflowing(parent: HWND) -> Vec<String> {
 /// clipped in its last paint), written one per line to labels.txt beside the
 /// snapshot. Returns the count, or -1 outside tests.
 pub(super) unsafe fn report(window: HWND) -> isize {
-    let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") else {
+    let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") else {
         return -1;
     };
     let mut all = overflowing(window);

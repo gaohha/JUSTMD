@@ -30,7 +30,7 @@ impl Session {
         if status == gp::Ok {
             Ok(Self(token))
         } else {
-            Err(feathermd::i18n::trf("无法初始化图形绘制：{}", &[&status]))
+            Err(justmd::i18n::trf("无法初始化图形绘制：{}", &[&status]))
         }
     }
 }

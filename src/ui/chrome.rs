@@ -737,7 +737,7 @@ impl App {
             let headings = &outline.headings;
             let active = self
                 .outline_active()
-                .and_then(|a| feathermd::toc::active_row(headings, &self.outline_rows, a));
+                .and_then(|a| justmd::toc::active_row(headings, &self.outline_rows, a));
             let entries: Vec<_> = self
                 .outline_rows
                 .iter()
@@ -757,7 +757,7 @@ impl App {
                         text.push_str(" · ");
                         text.push_str(&trf("{} 警告", &[&heading.warnings]));
                     }
-                    let fold = (!filtering && feathermd::toc::has_children(headings, index))
+                    let fold = (!filtering && justmd::toc::has_children(headings, index))
                         .then(|| self.outline_folded.get(index).copied().unwrap_or(false));
                     (
                         row,
@@ -778,7 +778,7 @@ impl App {
         let bottom = self.height - self.s(62);
         let saved = SaveDC(dc);
         IntersectClipRect(dc, 1, self.s(OUTLINE_ROWS_TOP), width - 1, bottom);
-        let error_tone = p.token(feathermd::highlight::Token::Deleted);
+        let error_tone = p.token(justmd::highlight::Token::Deleted);
         // Fold marks take a column only in an outline that has nesting.
         let mark = if nested { self.s(16) } else { 0 };
         for (slot, (row, index, depth, text, errors, fold, context)) in
@@ -1119,7 +1119,7 @@ impl App {
         let listed = !self.matches_loading && !self.matches_query.is_empty();
         let count = self.matches.items.len();
         let total = if self.matches.more {
-            format!("{}+", feathermd::document::MAX_MATCHES)
+            format!("{}+", justmd::document::MAX_MATCHES)
         } else {
             count.to_string()
         };

@@ -1,6 +1,6 @@
 //! HTML subset and Markdown structure: what each line becomes. Nothing here runs
 //! scripts or loads resources; tags only change the shape of the text.
-use feathermd::{
+use justmd::{
     document::SourceLine,
     html,
     markdown::{self, Block, Kind},
@@ -89,7 +89,7 @@ fn inline_tags_style_text_and_hide_what_must_not_show() {
 #[test]
 fn html_headings_paragraphs_and_alignment() {
     let b = parse(&[
-        "<h1 align=\"center\">FeatherMD</h1>",
+        "<h1 align=\"center\">JUSTMD</h1>",
         "<p align=\"center\">",
         "  <img src=\"logo.png\" alt=\"logo\">",
         "</p>",
@@ -98,7 +98,7 @@ fn html_headings_paragraphs_and_alignment() {
     ]);
     assert_eq!(b[0].kind, Kind::Heading(1));
     assert_eq!(b[0].align, Align::Center);
-    assert_eq!(text(&b[0]), "FeatherMD");
+    assert_eq!(text(&b[0]), "JUSTMD");
     assert_eq!(b[1].kind, Kind::Spacer);
     assert_eq!(b[2].kind, Kind::Paragraph);
     assert_eq!(b[2].align, Align::Center);

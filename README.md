@@ -289,9 +289,9 @@ Markdown 目录支持 `#` 至 `######` 标题，并排除代码围栏内容。�
 
 ### 设置文件
 
-默认写入 %APPDATA%\FeatherMD\settings.ini，每次修改自动保存。文档本身始终只读。皮肤、透明度与编辑应用分别保存为 `theme`、`opacity`、`editor`；显示图片为 `images`（`true` / `false`，默认 `false`）；`font_family` 为空表示正文字体跟随界面语言。界面语言为 `language`（`system`、`zh-CN`、`zh-TW`、`en`，默认 `system`）。无效值回到默认，带 BOM 的 UTF-8 文件也能读取。
+默认写入 %APPDATA%\JUSTMD\settings.ini，每次修改自动保存。文档本身始终只读。皮肤、透明度与编辑应用分别保存为 `theme`、`opacity`、`editor`；显示图片为 `images`（`true` / `false`，默认 `false`）；`font_family` 为空表示正文字体跟随界面语言。界面语言为 `language`（`system`、`zh-CN`、`zh-TW`、`en`，默认 `system`）。无效值回到默认，带 BOM 的 UTF-8 文件也能读取。
 
-需要可携带设置时，在 EXE 旁创建一个空的 **FeatherMD.ini**，以后设置随这个文件保存。只想单文件运行则不需要它。最近文件和文档正文不会写入设置。
+需要可携带设置时，在 EXE 旁创建一个空的 **JUSTMD.ini**，以后设置随这个文件保存。只想单文件运行则不需要它。最近文件和文档正文不会写入设置。
 
 ## 阅读支持与明确边界
 

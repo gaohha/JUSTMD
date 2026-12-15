@@ -32,15 +32,15 @@ public static class ListingCapture {
  public static IntPtr Find(uint pid) {
   IntPtr found=IntPtr.Zero;
   EnumWindows((h,d)=>{uint p; GetWindowThreadProcessId(h,out p); var s=new StringBuilder(128); GetClassNameW(h,s,s.Capacity);
-   if(p==pid && s.ToString()=="FeatherMD.Native.Reader"){found=h;return false;} return true;},IntPtr.Zero);
+   if(p==pid && s.ToString()=="JUSTMD.Native.Reader"){found=h;return false;} return true;},IntPtr.Zero);
   return found;
  }
 }
 '@
-$ini = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FeatherMD/StorePreview/settings.ini'
+$ini = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'JUSTMD/StorePreview/settings.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to replace existing settings.' }
 New-Item -ItemType Directory -Path (Split-Path $ini) -Force | Out-Null
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $oldDpi = [ListingCapture]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $utf8 = [Text.UTF8Encoding]::new($false)
 $createdIni = $false
@@ -64,7 +64,7 @@ try {
             [IO.File]::WriteAllText($ini,"language=$language`ntheme=$theme`nraw=$raw`nfont_size=20`nwide=false`noutline=true`nimages=false`nupdate_check=false`n",$utf8)
             $createdIni = $true
             $snapshot = Join-Path $Output "$language-$view.bmp"
-            $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+            $env:JUSTMD_TEST_SNAPSHOT = $snapshot
             $process = Start-Process -FilePath $Exe -ArgumentList ('"'+$document+'"') -WindowStyle Hidden -PassThru
             $window = [IntPtr]::Zero
             for ($i=0; $i -lt 400; $i++) {
@@ -97,6 +97,6 @@ try {
 } finally {
     CloseReader
     if ($createdIni) { Remove-Item -LiteralPath $ini }
-    $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+    $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
     [void][ListingCapture]::SetThreadDpiAwarenessContext($oldDpi)
 }

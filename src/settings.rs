@@ -242,16 +242,36 @@ impl Settings {
             return crate::distribution::settings_path();
         }
         if let Ok(exe) = std::env::current_exe() {
-            let portable = exe.with_file_name("FeatherMD.ini");
+            let portable = exe.with_file_name("JUSTMD.ini");
             if portable.exists() {
                 return Ok(portable);
             }
+            // An INI of the former name beside the program is carried over once.
+            if Self::migrate(&exe.with_file_name("FeatherMD.ini"), &portable) {
+                return Ok(portable);
+            }
         }
-        Ok(std::env::var_os("APPDATA")
+        let base = std::env::var_os("APPDATA")
             .map(PathBuf::from)
-            .unwrap_or_else(std::env::temp_dir)
-            .join("FeatherMD")
-            .join("settings.ini"))
+            .unwrap_or_else(std::env::temp_dir);
+        let current = base.join("JUSTMD").join("settings.ini");
+        if !current.exists() {
+            Self::migrate(&base.join("FeatherMD").join("settings.ini"), &current);
+        }
+        Ok(current)
+    }
+    /// Copy settings of the former name to `to` when `to` does not exist. The old
+    /// file is left untouched. Returns whether `to` now exists because of it.
+    pub fn migrate(from: &Path, to: &Path) -> bool {
+        if to.exists() || !from.is_file() {
+            return false;
+        }
+        if let Some(parent) = to.parent()
+            && fs::create_dir_all(parent).is_err()
+        {
+            return false;
+        }
+        fs::copy(from, to).is_ok()
     }
     pub fn load(path: &Path) -> Self {
         fs::read_to_string(path)

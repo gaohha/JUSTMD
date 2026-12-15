@@ -1,5 +1,5 @@
 //! Interface languages: table integrity, lookups, settings and source coverage.
-use feathermd::{
+use justmd::{
     i18n::{self, Lang},
     settings::Settings,
 };

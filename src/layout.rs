@@ -2,7 +2,7 @@
 //! Spacing follows one rhythm: body lines 1.6× the font size, a short gap for a
 //! blank line, more room above headings, smaller monospace for code.
 #![allow(unsafe_op_in_unsafe_fn)]
-use feathermd::{
+use justmd::{
     markdown::{self, Block, Kind, Span},
     settings::Settings,
     table::{self, Align},
@@ -39,7 +39,7 @@ pub struct Fonts {
 }
 impl Fonts {
     pub fn new(dpi: u32) -> Self {
-        Self::with_family(dpi, feathermd::i18n::current().ui_font())
+        Self::with_family(dpi, justmd::i18n::current().ui_font())
     }
     pub fn with_family(dpi: u32, family: &str) -> Self {
         Self {
@@ -190,7 +190,7 @@ pub struct Run {
     pub kbd: bool,
     pub mark: bool,
     pub chip: (i32, i32),
-    pub token: Option<feathermd::highlight::Token>,
+    pub token: Option<justmd::highlight::Token>,
     /// A task checkbox drawn instead of `text` (which stays the copy text).
     pub check: Option<bool>,
     /// An open disclosure chevron (`<summary>`), drawn the same way.
@@ -267,7 +267,7 @@ pub struct Row {
 /// One laid-out display formula.
 #[derive(Clone)]
 pub struct MathLine {
-    pub formula: feathermd::math::Formula,
+    pub formula: justmd::math::Formula,
 }
 impl Row {
     fn new(block: &Block, height: i32, unit: usize) -> Self {
@@ -311,7 +311,7 @@ pub struct TableLine {
     /// Unit of `text` where each run of this visual line starts.
     pub starts: Vec<usize>,
 }
-impl feathermd::viewport::RowHeight for Row {
+impl justmd::viewport::RowHeight for Row {
     fn height(&self) -> i32 {
         self.height
     }
@@ -391,7 +391,7 @@ struct MathMeter<'a> {
     dc: HDC,
     fonts: &'a mut Fonts,
 }
-impl feathermd::math::Metrics for MathMeter<'_> {
+impl justmd::math::Metrics for MathMeter<'_> {
     fn width(&mut self, text: &str, size: i32, italic: bool, bold: bool) -> i32 {
         unsafe {
             let font = self.fonts.math(size, italic, bold);
@@ -421,7 +421,7 @@ unsafe fn math_rows(
     let base = fonts.scale(view.settings.font_size);
     let formula = {
         let mut meter = MathMeter { dc, fonts };
-        feathermd::math::typeset(tex, base, &mut meter)
+        justmd::math::typeset(tex, base, &mut meter)
     };
     let Some(formula) = formula else {
         // Unbalanced TeX: keep it readable as plain text rather than drop it.
@@ -594,7 +594,7 @@ unsafe fn flow(
                     } else {
                         0
                     };
-                    let size = feathermd::image::display_size(
+                    let size = justmd::image::display_size(
                         (natural_width, natural_height),
                         (image.width, image.height),
                         fonts.dpi as f32 / 96.0,
@@ -836,7 +836,7 @@ unsafe fn flow(
                     key: key.clone(),
                     top: row.baseline - height,
                     height: *height,
-                    alt: feathermd::image::label(
+                    alt: justmd::image::label(
                         &span.text,
                         span.image.as_ref().map_or("", |i| i.src.as_str()),
                     ),
@@ -1003,7 +1003,7 @@ unsafe fn measure(
                     key,
                 } => {
                     // Fit the table's width now; the column may narrow it later.
-                    let size = feathermd::image::display_size(
+                    let size = justmd::image::display_size(
                         (natural_width, natural_height),
                         (image.width, image.height),
                         fonts.dpi as f32 / 96.0,
@@ -1016,7 +1016,7 @@ unsafe fn measure(
                         key,
                         width: size.0,
                         height: size.1,
-                        alt: feathermd::image::label(&span.text, &image.src),
+                        alt: justmd::image::label(&span.text, &image.src),
                     });
                     "\u{fffc}".to_owned()
                 }
@@ -1107,7 +1107,7 @@ unsafe fn layout_table(
     let (pad_x, pad_y) = (fonts.scale(CELL_PAD_X), fonts.scale(CELL_PAD_Y));
     let band = fonts.scale(line(size));
     let em = fonts.scale(size);
-    let table: Vec<(&Block, &feathermd::markdown::TableRow)> = blocks
+    let table: Vec<(&Block, &justmd::markdown::TableRow)> = blocks
         .iter()
         .filter_map(|b| b.table.as_ref().map(|t| (b, t)))
         .collect();

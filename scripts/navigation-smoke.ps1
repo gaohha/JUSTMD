@@ -1,4 +1,4 @@
-﻿param([ValidateSet('headings','wrapped')][string]$Shape = 'headings', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\navigation", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('headings','wrapped')][string]$Shape = 'headings', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\navigation", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type @"
@@ -18,7 +18,7 @@ public static class NavigationSmoke {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowTextW(IntPtr hwnd,string text);
  [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr process,uint flags);
  public struct Rect { public int Left,Top,Right,Bottom; }
- public static IntPtr Find(uint pid) {IntPtr found=IntPtr.Zero;EnumWindows((h,d)=>{uint p;GetWindowThreadProcessId(h,out p);var cls=new System.Text.StringBuilder(128);GetClassNameW(h,cls,128);if(p==pid&&cls.ToString()=="FeatherMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;}
+ public static IntPtr Find(uint pid) {IntPtr found=IntPtr.Zero;EnumWindows((h,d)=>{uint p;GetWindowThreadProcessId(h,out p);var cls=new System.Text.StringBuilder(128);GetClassNameW(h,cls,128);if(p==pid&&cls.ToString()=="JUSTMD.Native.Reader"){found=h;return false;}return true;},IntPtr.Zero);return found;}
 }
 "@
 
@@ -32,13 +32,13 @@ $lines=if($Shape -eq 'headings') {
  [string[]](0..299 | ForEach-Object { ('Line {0:D5} ' -f $_) + ('中文 🎉 wrapped text ' * 80) })
 }
 [IO.File]::WriteAllLines($document, [string[]]$lines, [Text.UTF8Encoding]::new($false))
-$ini=Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini=Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if(Test-Path -LiteralPath $ini){throw 'Refusing to overwrite existing portable settings'}
 Set-Content -LiteralPath $ini -Value "theme=light
 font_size=18
 language=zh-CN" -Encoding utf8
-$oldSnapshot=$env:FEATHERMD_TEST_SNAPSHOT
-$env:FEATHERMD_TEST_SNAPSHOT=Join-Path $Output 'viewport.bmp'
+$oldSnapshot=$env:JUSTMD_TEST_SNAPSHOT
+$env:JUSTMD_TEST_SNAPSHOT=Join-Path $Output 'viewport.bmp'
 $process=$null
 $window=[IntPtr]::Zero
 function Query([int]$id) { [NavigationSmoke]::SendMessageW($window,0x802a,[IntPtr]$id,[IntPtr]::Zero).ToInt64() }
@@ -64,7 +64,7 @@ try {
  Key 0x23
  Capture
  if((Query 16) -lt 3){throw "End left a mostly empty viewport: only $(Query 16) painted row(s)"}
- Copy-Item -LiteralPath $env:FEATHERMD_TEST_SNAPSHOT -Destination (Join-Path $Output "eof-$Shape.bmp")
+ Copy-Item -LiteralPath $env:JUSTMD_TEST_SNAPSHOT -Destination (Join-Path $Output "eof-$Shape.bmp")
  $bottom=Cursor
  for($i=0;$i -lt 5;$i++){Key 0x28}
  if((Cursor) -ne $bottom){throw 'Down overscrolled past the final full viewport'}
@@ -114,7 +114,7 @@ try {
   if($process -and -not $process.HasExited){[void][NavigationSmoke]::PostMessageW($window,0x10,[IntPtr]::Zero,[IntPtr]::Zero);if(-not $process.WaitForExit(5000)){$process.Kill();throw 'Reader failed to exit cleanly'}}
  } finally {
   Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue
-  $env:FEATHERMD_TEST_SNAPSHOT=$oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT=$oldSnapshot
  }
 }
 

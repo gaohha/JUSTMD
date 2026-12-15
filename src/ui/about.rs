@@ -739,8 +739,8 @@ mod tests {
     use super::*;
     #[test]
     fn english_image_note_fits_small_work_areas_and_fallback_fonts() {
-        let text = w(feathermd::i18n::tr_in(
-            feathermd::i18n::Lang::En,
+        let text = w(justmd::i18n::tr_in(
+            justmd::i18n::Lang::En,
             "本机图片可在设置 → 阅读中开启；网络图片需逐张点击并确认后加载。",
         ));
         // A 720 px CI desktop shrinks the expanded About dialog to about 90 DPI.

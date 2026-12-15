@@ -44,7 +44,7 @@ pub(super) fn get(url: &str, cancel: &AtomicBool, deadline: Instant) -> Result<V
     let target = rules::WebImage::parse(url).ok_or(Failure::Refused)?;
     alive(cancel, deadline)?;
     unsafe {
-        let agent = wide(concat!("FeatherMD/", env!("CARGO_PKG_VERSION")));
+        let agent = wide(concat!("JUSTMD/", env!("CARGO_PKG_VERSION")));
         let proxy = if target.host == "127.0.0.1" || target.host == "::1" {
             WINHTTP_ACCESS_TYPE_NO_PROXY
         } else {

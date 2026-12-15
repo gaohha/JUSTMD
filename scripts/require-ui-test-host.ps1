@@ -6,10 +6,10 @@ if ($SecondaryMonitor) {
         throw 'Expected exactly one secondary monitor. No test application was started.'
     }
     $bytes=[IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Exe).Path)
-    if(-not [Text.Encoding]::ASCII.GetString($bytes).Contains('FEATHERMD_SECONDARY_TEST_V1')) {
+    if(-not [Text.Encoding]::ASCII.GetString($bytes).Contains('JUSTMD_SECONDARY_TEST_V1')) {
         throw 'Rebuild first: this EXE cannot safely contain test windows on the secondary monitor.'
     }
-    $env:FEATHERMD_TEST_SECONDARY_MONITOR='1'
+    $env:JUSTMD_TEST_SECONDARY_MONITOR='1'
 } elseif (-not $hosted -and -not $AllowDesktopUi) {
     throw 'Native UI tests can show dialogs even with WindowStyle Hidden. Use a disposable Windows runner, or -SecondaryMonitor with explicit user approval. -AllowDesktopUi permits the primary desktop and requires separate approval.'
 }

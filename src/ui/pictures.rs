@@ -5,7 +5,7 @@
 mod web;
 use super::*;
 use crate::layout::Picture;
-use feathermd::image::{self as rules, Source};
+use justmd::image::{self as rules, Source};
 use std::{
     collections::HashMap,
     io::Read,
@@ -1294,7 +1294,7 @@ mod tests {
 
     #[test]
     fn a_given_up_local_image_is_read_again_and_keeps_its_size_meanwhile() {
-        let key = r"C:\feathermd-no-such-folder\gone.png";
+        let key = r"C:\justmd-no-such-folder\gone.png";
         let mut cache = Pictures::default();
         cache.pass = 1;
         let mut entry = Entry::new(State::Dropped, 1, false);
@@ -1383,7 +1383,7 @@ mod tests {
     /// A file in a scratch folder of its own for each test (tests run in parallel).
     fn scratch(test: &str, name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("feathermd-pictures-{}-{test}", std::process::id()));
+            std::env::temp_dir().join(format!("justmd-pictures-{}-{test}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
     }

@@ -1,6 +1,6 @@
 //! Links from a document to another document: only text the reader itself opens
 //! resolves to a path; nothing else is ever handed to the system.
-use feathermd::image::{self, Source};
+use justmd::image::{self, Source};
 use std::path::{Path, PathBuf};
 
 fn folder() -> &'static Path {

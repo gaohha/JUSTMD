@@ -1,4 +1,4 @@
-use feathermd::encoding::{self, Codec, Encoding};
+use justmd::encoding::{self, Codec, Encoding};
 
 #[test]
 fn gb18030_boundaries_are_walked_from_a_known_start() {
@@ -49,7 +49,7 @@ fn files_are_utf8_unless_clearly_not() {
 
 #[cfg(windows)]
 mod windows {
-    use feathermd::{
+    use justmd::{
         document::{Document, Query, SearchResult},
         encoding::{self, Codec, Encoding},
     };
@@ -64,8 +64,7 @@ mod windows {
     fn file(bytes: &[u8]) -> (Temp, Document) {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let path =
-            std::env::temp_dir().join(format!("feathermd-gbk-{}-{n}.txt", std::process::id()));
+        let path = std::env::temp_dir().join(format!("justmd-gbk-{}-{n}.txt", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         let mut document = Document::open(&path).unwrap();
         // The test does not depend on this computer's code page.

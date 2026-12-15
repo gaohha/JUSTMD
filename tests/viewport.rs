@@ -1,4 +1,4 @@
-use feathermd::viewport::Viewport;
+use justmd::viewport::Viewport;
 
 #[test]
 fn eof_fills_available_space_and_small_documents_stay_at_top() {

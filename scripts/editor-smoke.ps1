@@ -1,4 +1,4 @@
-﻿param([string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Probe = "$PSScriptRoot\..\target\release\examples\editor_probe.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\editor", [switch]$AllowNoPopup, [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Probe = "$PSScriptRoot\..\target\release\examples\editor_probe.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\editor", [switch]$AllowNoPopup, [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type @"
@@ -41,7 +41,7 @@ if (-not (Test-Path -LiteralPath $Probe)) { throw 'Build the probe first: cargo 
 $Probe = (Resolve-Path -LiteralPath $Probe).Path
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 # Spaces and CJK in the path prove the document reaches the editor as one argument.
 $folder = Join-Path $Output '编辑 测试 by lianzy'
@@ -50,9 +50,9 @@ $document = Join-Path $folder '外部 编辑.md'
 $lines = [string[]](0..5999 | ForEach-Object { '## Section {0:D4}' -f $_; ''; ('editable bounded paragraph {0} ' -f $_) * 6; '' })
 [IO.File]::WriteAllLines($document, $lines, [Text.UTF8Encoding]::new($false))
 $record = Join-Path $Output 'probe.txt'
-$oldProbe = $env:FEATHERMD_EDITOR_PROBE
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
-$env:FEATHERMD_TEST_SNAPSHOT = Join-Path $Output 'editor.bmp'
+$oldProbe = $env:JUSTMD_EDITOR_PROBE
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
+$env:JUSTMD_TEST_SNAPSHOT = Join-Path $Output 'editor.bmp'
 $process = $null; $window = [IntPtr]::Zero; $createdIni = $false
 $oldDpi = [EditorSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 function Query([int]$id, [long]$lp = 0) { [EditorSmoke]::SendMessageW($window, 0x802a, [IntPtr]$id, [IntPtr]$lp).ToInt64() }
@@ -70,7 +70,7 @@ function Idle { for ($i = 0; $i -lt 500 -and ((Query 11) -ne 0 -or (Query 2) -eq
 function StartReader([string]$settings) {
  [IO.File]::WriteAllText($ini, $settings + "`nlanguage=zh-CN`n", [Text.UTF8Encoding]::new($false)); $script:createdIni = $true
  $script:process = Start-Process -FilePath $Exe -ArgumentList @('"' + $document + '"') -WindowStyle Hidden -PassThru
- $script:window = WaitWindow 'FeatherMD.Native.Reader' $null
+ $script:window = WaitWindow 'JUSTMD.Native.Reader' $null
  Idle
  $script:dpi = [int](Query 3)
 }
@@ -100,7 +100,7 @@ function ContextMenu([int]$x, [int]$y) {
  throw 'Context menu did not appear'
 }
 try {
- $env:FEATHERMD_EDITOR_PROBE = $record
+ $env:JUSTMD_EDITOR_PROBE = $record
  Remove-Item -LiteralPath $record -ErrorAction SilentlyContinue
  StartReader "theme=light`nfont_size=18`neditor=$Probe`n"
  $width = Query 0; $height = Query 1
@@ -161,7 +161,7 @@ try {
  StopReader
 
  # A missing editor explains itself and offers to choose another one.
- StartReader "theme=light`nfont_size=18`neditor=C:\FeatherMD missing\no-editor.exe`n"
+ StartReader "theme=light`nfont_size=18`neditor=C:\JUSTMD missing\no-editor.exe`n"
  [void][EditorSmoke]::PostMessageW($window, 0x111, [IntPtr]107, [IntPtr]::Zero)
  $box = WaitWindow '#32770' '编辑'
  [void][EditorSmoke]::PostMessageW($box, 0x111, [IntPtr]6, [IntPtr]::Zero)
@@ -180,8 +180,8 @@ try {
  $metrics | ConvertTo-Json
 } finally {
  StopReader
- $env:FEATHERMD_EDITOR_PROBE = $oldProbe
- $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+ $env:JUSTMD_EDITOR_PROBE = $oldProbe
+ $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
  if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
  Remove-Item -LiteralPath $folder -Recurse -ErrorAction SilentlyContinue
  if ($oldDpi -ne [IntPtr]::Zero) { [void][EditorSmoke]::SetThreadDpiAwarenessContext($oldDpi) }

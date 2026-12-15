@@ -1,5 +1,5 @@
 param(
-    [string]$Exe = "$PSScriptRoot\..\target\store\release\feathermd.exe",
+    [string]$Exe = "$PSScriptRoot\..\target\store\release\justmd.exe",
     [string]$Output = "$PSScriptRoot\..\test-artifacts\store",
     [string]$PackageFamily = "",
     [switch]$AllowDesktopUi,
@@ -42,17 +42,17 @@ New-Item -ItemType Directory -Path $Output | Out-Null
 $snapshot = Join-Path $Output 'store.bmp'
 $local = [Environment]::GetFolderPath('LocalApplicationData')
 if ($PackageFamily) {
-    if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PackageFamily -notmatch '^FeatherMD\.StoreTest_[a-z0-9]+$') {
+    if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $PackageFamily -notmatch '^JUSTMD\.StoreTest_[a-z0-9]+$') {
         throw 'Packaged smoke only supports the test identity on a disposable hosted runner'
     }
     $ini = Join-Path $local "Packages\$PackageFamily\LocalState\settings.ini"
 } else {
-    $ini = Join-Path $local 'FeatherMD\StorePreview\settings.ini'
+    $ini = Join-Path $local 'JUSTMD\StorePreview\settings.ini'
 }
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing Store/preview settings' }
-$adjacent = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$adjacent = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (-not $PackageFamily -and (Test-Path -LiteralPath $adjacent)) { throw 'Adjacent INI already exists' }
-$oldSnapshot=$env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot=$env:JUSTMD_TEST_SNAPSHOT
 $oldDpi=[StoreSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $process=$null; $window=[IntPtr]::Zero; $dialog=[IntPtr]::Zero; $notice=[IntPtr]::Zero
 $createdIni=$false; $createdAdjacent=$false
@@ -98,9 +98,9 @@ try {
         foreach($theme in @('light','dark')) {
             [IO.File]::WriteAllText($ini,"language=$language`ntheme=$theme`n",$utf8)
             $createdIni=$true
-            $env:FEATHERMD_TEST_SNAPSHOT=$snapshot
+            $env:JUSTMD_TEST_SNAPSHOT=$snapshot
             $process=Start-Process -FilePath $Exe -ArgumentList ('"'+$document+'"') -WindowStyle Hidden -PassThru
-            $window=WaitWindow 'FeatherMD.Native.Reader' $null
+            $window=WaitWindow 'JUSTMD.Native.Reader' $null
             for($i=0;$i -lt 500;$i++) {if((Query 11) -eq 0 -and (Query 2) -gt 0){break};Start-Sleep -Milliseconds 20}
             if((Query 2) -le 0){throw 'Document did not load'}
             if((Query 97) -ne 1){throw 'Not a Store build'}
@@ -149,7 +149,7 @@ try {
     if($process -and -not $process.HasExited){Post $window 0x10 0;if(-not $process.WaitForExit(5000)){$process.Kill()}}
     if($createdIni){Remove-Item -LiteralPath $ini}
     if($createdAdjacent){Remove-Item -LiteralPath $adjacent}
-    $env:FEATHERMD_TEST_SNAPSHOT=$oldSnapshot
+    $env:JUSTMD_TEST_SNAPSHOT=$oldSnapshot
     [void][StoreSmoke]::SetThreadDpiAwarenessContext($oldDpi)
 }
 

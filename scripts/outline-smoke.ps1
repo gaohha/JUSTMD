@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\outline", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\outline", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 # The outline as a tree (depths from section numbers, folds), its filter box, the
 # contents list linking to headings, and Find's results panel.
 $ErrorActionPreference = 'Stop'
@@ -22,7 +22,7 @@ public static class OutlineSmoke {
  public static IntPtr Point(int x, int y) { return new IntPtr(((long)(ushort)y << 16) | (ushort)x); }
  public static IntPtr Find(uint pid) {
   IntPtr found = IntPtr.Zero;
-  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "FeatherMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
+  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "JUSTMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
   return found;
  }
 }
@@ -30,10 +30,10 @@ public static class OutlineSmoke {
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $utf8 = [Text.UTF8Encoding]::new($false)
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $snapshot = Join-Path $Output 'outline.bmp'
 $outlineFile = Join-Path $Output 'outline.txt'
 $process = $null; $window = [IntPtr]::Zero; $createdIni = $false; $dpi = 96
@@ -118,7 +118,7 @@ function RowOf([int]$entry) {
 function StartReader([string]$path) {
  [IO.File]::WriteAllText($ini, "theme=$Theme`nfont_size=16`nwrap=true`noutline=true`nlanguage=zh-CN`n", $utf8)
  $script:createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  $script:process = Start-Process -FilePath $Exe -ArgumentList ('"' + $path + '"') -WindowStyle Hidden -PassThru
  $script:window = [IntPtr]::Zero
  for ($i = 0; $i -lt 200 -and $window -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 25; $script:window = [OutlineSmoke]::Find($process.Id) }
@@ -285,7 +285,7 @@ try {
 } finally {
  try { StopReader } finally {
   if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
-  $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
   if ($oldDpi -ne [IntPtr]::Zero) { [void][OutlineSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
  }
 }

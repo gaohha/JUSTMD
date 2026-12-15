@@ -1,4 +1,4 @@
-param([string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\window", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+param([string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\window", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type -AssemblyName System.Drawing
@@ -39,7 +39,7 @@ public static class WindowSmoke {
   EnumWindows((h,d) => {
    uint p; GetWindowThreadProcessId(h, out p);
    var cls = new System.Text.StringBuilder(128); GetClassNameW(h, cls, 128);
-   if (p == pid && cls.ToString() == "FeatherMD.Native.Reader") { found = h; return false; }
+   if (p == pid && cls.ToString() == "JUSTMD.Native.Reader") { found = h; return false; }
    return true;
   }, IntPtr.Zero);
   return found;
@@ -59,9 +59,9 @@ $lines = [string[]](0..($headingCount - 1) | ForEach-Object {
  ''
 })
 [IO.File]::WriteAllLines($document, $lines, [Text.UTF8Encoding]::new($false))
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $oldDpiContext = [IntPtr]::Zero
 $process = $null
 $window = [IntPtr]::Zero
@@ -143,7 +143,7 @@ function Click([int]$x, [int]$y) {
 function Capture([string]$name) {
  AssertHidden
  if ((Query 4) -ne 1) { throw "Internal capture failed: $(Query 0)x$(Query 1)" }
- $bitmap = [Drawing.Bitmap]::new($env:FEATHERMD_TEST_SNAPSHOT)
+ $bitmap = [Drawing.Bitmap]::new($env:JUSTMD_TEST_SNAPSHOT)
  try {
   if ($bitmap.Width -ne (Query 0) -or $bitmap.Height -ne (Query 1)) { throw 'Capture dimensions differ from the client area' }
   $bitmap.Save((Join-Path $Output ($name + '.png')), [Drawing.Imaging.ImageFormat]::Png)
@@ -275,7 +275,7 @@ function CheckHeaderSwitches {
 try {
  [IO.File]::WriteAllText($ini, "theme=light`nfont_size=18`nwrap=true`nlanguage=zh-CN`n", [Text.UTF8Encoding]::new($false))
  $createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = Join-Path $Output 'viewport.bmp'
+ $env:JUSTMD_TEST_SNAPSHOT = Join-Path $Output 'viewport.bmp'
  # Read physical coordinates without changing the target's DPI or desktop focus.
  $oldDpiContext = [WindowSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
  if ($oldDpiContext -eq [IntPtr]::Zero) { throw 'Cannot select physical DPI coordinates for this test thread' }
@@ -432,7 +432,7 @@ try {
 } finally {
  try { StopReader } finally {
   if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
-  $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
   if ($oldDpiContext -ne [IntPtr]::Zero) { [void][WindowSmoke]::SetThreadDpiAwarenessContext($oldDpiContext) }
  }
 }

@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\about", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\about", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type -AssemblyName System.Drawing
@@ -50,11 +50,11 @@ $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($Exe).FileVersion
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $process = $null; $window = [IntPtr]::Zero; $dialog = [IntPtr]::Zero; $confirmation = [IntPtr]::Zero
 $snapshot = Join-Path $Output 'about.bmp'
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $createdIni = $false
 $oldDpi = [AboutSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 function WaitWindow([string]$class, [string]$title) {
@@ -84,10 +84,10 @@ function WaitClosed([IntPtr]$h) {
  throw 'Dialog failed to close'
 }
 try {
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  [IO.File]::WriteAllText($ini, "theme=$Theme`nlanguage=zh-CN`n", [Text.UTF8Encoding]::new($false)); $createdIni = $true
  $process = Start-Process -FilePath $Exe -WindowStyle Hidden -PassThru
- $window = WaitWindow 'FeatherMD.Native.Reader' $null
+ $window = WaitWindow 'JUSTMD.Native.Reader' $null
  Post $window 0x111 401
  $dialog = WaitWindow '#32770' '关于 JUSTMD'
  for ($i=0; $i -lt 100; $i++) {
@@ -99,7 +99,7 @@ try {
  [void][AboutSmoke]::ShowWindow($dialog, 0)
  $content = [AboutSmoke]::Content($dialog)
  $content | Set-Content -LiteralPath (Join-Path $Output 'about-text.txt') -Encoding utf8
- foreach ($text in @('JUSTMD', "v$version", 'FeatherMD', 'MIT')) {
+ foreach ($text in @('JUSTMD', "v$version", 'JUSTMD', 'MIT')) {
   if (-not $content.Contains($text)) { throw "About content missing: $text" }
  }
  if ([AboutSmoke]::IsWindowEnabled($window)) { throw 'About should be modal' }
@@ -167,7 +167,7 @@ try {
  if ($confirmation -ne [IntPtr]::Zero -and [AboutSmoke]::IsWindow($confirmation)) { Post $confirmation 0x111 2; Start-Sleep -Milliseconds 100 }
  if ($dialog -ne [IntPtr]::Zero -and [AboutSmoke]::IsWindow($dialog)) { Post $dialog 0x10 0; Start-Sleep -Milliseconds 100 }
  if ($process -and -not $process.HasExited) { Post $window 0x10 0; if (-not $process.WaitForExit(5000)) { $process.Kill() } }
- $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
  if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
  if ($oldDpi -ne [IntPtr]::Zero) { [void][AboutSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
 }

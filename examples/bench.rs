@@ -1,7 +1,7 @@
 //! Reproducible warm-cache, local-file read + parse benchmark in the file's own
 //! format (Markdown, plain text or log), plus one outline scan, the outline tree and
 //! contents links, and (with a query) Find's list of matches. Not first-paint timing.
-use feathermd::{
+use justmd::{
     document::{Document, Query},
     outline, plain, toc,
 };

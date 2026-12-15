@@ -1,5 +1,5 @@
 //! Code colouring: tokens per language, state across lines and UTF-8 safety.
-use feathermd::highlight::{self, State, Token};
+use justmd::highlight::{self, State, Token};
 
 /// `(text, token)` pieces of one line.
 fn pieces(language: &str, state: &mut State, text: &str) -> Vec<(String, Option<Token>)> {
@@ -161,10 +161,10 @@ fn other_languages() {
     let p = pieces(
         "json",
         &mut s,
-        "{\"name\": \"FeatherMD\", \"ok\": true, \"n\": 1.5e3}",
+        "{\"name\": \"JUSTMD\", \"ok\": true, \"n\": 1.5e3}",
     );
     assert_eq!(token_of(&p, "\"name\""), Some(Token::Type));
-    assert_eq!(token_of(&p, "\"FeatherMD\""), Some(Token::String));
+    assert_eq!(token_of(&p, "\"JUSTMD\""), Some(Token::String));
     assert_eq!(token_of(&p, "true"), Some(Token::Number));
     assert_eq!(token_of(&p, "1.5e3"), Some(Token::Number));
 
@@ -180,7 +180,7 @@ fn other_languages() {
 
     let p = pieces("toml", &mut s, "[package]");
     assert_eq!(token_of(&p, "[package]"), Some(Token::Keyword));
-    let p = pieces("toml", &mut s, "name = \"feathermd\" # comment");
+    let p = pieces("toml", &mut s, "name = \"justmd\" # comment");
     assert_eq!(token_of(&p, "name"), Some(Token::Type));
     assert_eq!(token_of(&p, "# comment"), Some(Token::Comment));
 

@@ -1,4 +1,4 @@
-use feathermd::{
+use justmd::{
     document::SourceLine,
     markdown::{self, Kind},
     table::{self, Align},

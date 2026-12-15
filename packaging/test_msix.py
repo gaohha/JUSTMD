@@ -27,13 +27,13 @@ class PackagingTests(unittest.TestCase):
         ns = msix.NS
         self.assertEqual(tree.find("f:Identity", ns).get("ProcessorArchitecture"), "x64")
         app = tree.find("f:Applications/f:Application", ns)
-        self.assertEqual(app.get("Id"), "FeatherMD")
-        self.assertEqual(app.get("Executable"), "FeatherMD.exe")
+        self.assertEqual(app.get("Id"), "JUSTMD")
+        self.assertEqual(app.get("Executable"), "JUSTMD.exe")
         self.assertEqual(app.get("{" + ns["uap10"] + "}TrustLevel"), "mediumIL")
         self.assertEqual([x.get("Name") for x in tree.find("f:Capabilities", ns)], ["runFullTrust"])
         # Markdown, then plain text and logs: Open With entries, never a default.
         associations = tree.findall(".//uap3:FileTypeAssociation", ns)
-        self.assertEqual([a.get("Name") for a in associations], ["feathermd.markdown", "feathermd.plaintext"])
+        self.assertEqual([a.get("Name") for a in associations], ["justmd.markdown", "justmd.plaintext"])
         for association in associations:
             self.assertEqual(association.get("Parameters"), '"%1"')
             self.assertEqual(association.get("MultiSelectModel"), "Single")
@@ -46,13 +46,13 @@ class PackagingTests(unittest.TestCase):
             root = Path(temp)
             layout = root / "layout"
             layout.mkdir()
-            (layout / "FeatherMD.exe").write_bytes(b"test")
+            (layout / "JUSTMD.exe").write_bytes(b"test")
             archive = root / "test.msix"
             with zipfile.ZipFile(archive, "w") as z:
-                z.write(layout / "FeatherMD.exe", "FeatherMD.exe")
+                z.write(layout / "JUSTMD.exe", "JUSTMD.exe")
             msix.verify_archive(archive, layout)
             with zipfile.ZipFile(archive, "a") as z:
-                z.writestr("FeatherMD.ini", "private")
+                z.writestr("JUSTMD.ini", "private")
             with self.assertRaises(ValueError):
                 msix.verify_archive(archive, layout)
 

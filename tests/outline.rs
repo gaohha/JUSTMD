@@ -1,4 +1,4 @@
-use feathermd::{
+use justmd::{
     document::Document,
     outline::{self, CHUNK_BYTES, MAX_HEADING_CHARS, MAX_HEADINGS, MAX_SCAN_BYTES, Outline},
     worker::{OutlineRequest, Reply, Request, Workers},
@@ -19,7 +19,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new(bytes: &[u8]) -> Self {
         let path = std::env::temp_dir().join(format!(
-            "feathermd-outline-test-{}-{}.md",
+            "justmd-outline-test-{}-{}.md",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

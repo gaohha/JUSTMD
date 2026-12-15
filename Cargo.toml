@@ -1,5 +1,5 @@
 [package]
-name = "feathermd"
+name = "justmd"
 version = "0.1.0"
 authors = ["JUSTMD contributors"]
 edition = "2024"

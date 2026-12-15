@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\image", [string]$Server = "$PSScriptRoot\..\target\release\examples\update_server.exe", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\image", [string]$Server = "$PSScriptRoot\..\target\release\examples\update_server.exe", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 # Local images: off by default; when on, only local raster files are drawn (fitted,
 # EXIF-oriented, transparent where they are), everything else keeps a placeholder
 # that says why. Manual HTTP loads use generated fixtures on loopback only.
@@ -30,7 +30,7 @@ public static class ImageSmoke {
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hwnd, int id);
  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hwnd, int command);
- public static IntPtr Find(uint pid) { return FindClass(pid, "FeatherMD.Native.Reader"); }
+ public static IntPtr Find(uint pid) { return FindClass(pid, "JUSTMD.Native.Reader"); }
  public static IntPtr FindClass(uint pid, string name) {
   IntPtr found = IntPtr.Zero;
   EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == name) { found = h; return false; } return true; }, IntPtr.Zero);
@@ -42,10 +42,10 @@ New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Server = (Resolve-Path -LiteralPath $Server).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $utf8 = [Text.UTF8Encoding]::new($false)
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $snapshot = Join-Path $Output 'image.bmp'
 $copyFile = Join-Path $Output 'copy.txt'
 $process = $null; $window = [IntPtr]::Zero; $createdIni = $false; $dpi = 96
@@ -134,7 +134,7 @@ function Idle {
 function StartReader([string]$settings) {
  [IO.File]::WriteAllText($ini, "theme=$Theme`nlanguage=zh-CN`nfont_size=16`n" + $settings, $utf8)
  $script:createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  $script:process = Start-Process -FilePath $Exe -ArgumentList ('"' + $document + '"') -WindowStyle Hidden -PassThru
  $script:window = [IntPtr]::Zero
  for ($i = 0; $i -lt 200 -and $window -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 25; $script:window = [ImageSmoke]::Find($process.Id) }
@@ -441,7 +441,7 @@ try {
    [IO.File]::WriteAllText((Join-Path $feed 'stop'), '')
    if (-not $serverProcess.WaitForExit(5000)) { $serverProcess.Kill() }
   }
-  $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
   if ($oldDpi -ne [IntPtr]::Zero) { [void][ImageSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
  }
 }

@@ -1,5 +1,5 @@
 //! Image references: only local raster files resolve; nothing remote is ever a path.
-use feathermd::{
+use justmd::{
     i18n,
     image::{self, Source},
     markdown, table,

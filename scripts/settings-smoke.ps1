@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\settings", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark','sepia','system')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\settings", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type -AssemblyName System.Drawing
@@ -38,11 +38,11 @@ public static class SettingsSmoke {
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $process = $null; $window = [IntPtr]::Zero; $dialog = [IntPtr]::Zero
 $snapshot = Join-Path $Output 'settings.bmp'
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $createdIni = $false
 $oldDpi = [SettingsSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 # Gallery order (card ids 1120+): light skins, then dark ones. Queries 39/47 report Theme::ALL indices.
@@ -96,11 +96,11 @@ function StableGdi {
 }
 function StartReader {
  $script:process = Start-Process -FilePath $Exe -ArgumentList @('"' + $doc + '"') -WindowStyle Hidden -PassThru
- $script:window = WaitWindow 'FeatherMD.Native.Reader' $null
+ $script:window = WaitWindow 'JUSTMD.Native.Reader' $null
  for ($j = 0; $j -lt 300 -and ((Query 2) -eq 0 -or (Query 11) -ne 0); $j++) { Start-Sleep -Milliseconds 10 }
 }
 try {
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  [IO.File]::WriteAllText($ini, "theme=$Theme`nfont_size=18`nlanguage=zh-CN`n", [Text.UTF8Encoding]::new($false)); $createdIni = $true
  $doc = (Resolve-Path "$PSScriptRoot\..\docs\demo.md").Path
  StartReader
@@ -220,7 +220,7 @@ try {
 } finally {
  if ($dialog -ne [IntPtr]::Zero -and [SettingsSmoke]::IsWindow($dialog)) { Post $dialog 0x10 0; Start-Sleep -Milliseconds 100 }
  if ($process -and -not $process.HasExited) { Post $window 0x10 0; if (-not $process.WaitForExit(5000)) { $process.Kill() } }
- $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
  if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
  if ($oldDpi -ne [IntPtr]::Zero) { [void][SettingsSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
 }

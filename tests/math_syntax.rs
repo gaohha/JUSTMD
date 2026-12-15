@@ -2,7 +2,7 @@
 //! typeset, not leak command names into the text. One check per snippet; the
 //! summary line (`cargo test --test math_syntax -- --nocapture`) is metric M1 of
 //! 测试记录.md.
-use feathermd::math::{self, Formula, Glyph, Metrics};
+use justmd::math::{self, Formula, Glyph, Metrics};
 use std::time::Instant;
 
 struct Fake;

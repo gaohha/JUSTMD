@@ -1,4 +1,4 @@
-﻿param([string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\i18n", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\i18n", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 # Interface languages: every view in zh-CN, zh-TW and en must show its own text
 # and nothing may be cut off; Save switches the language live without a restart.
 $ErrorActionPreference = 'Stop'
@@ -41,13 +41,13 @@ public static class I18nSmoke {
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $utf8 = [Text.UTF8Encoding]::new($false)
 $snapshot = Join-Path $Output 'i18n.bmp'
 $labelsFile = Join-Path $Output 'labels.txt'
 $menusFile = Join-Path $Output 'menus.txt'
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $process = $null; $window = [IntPtr]::Zero; $dialog = [IntPtr]::Zero; $createdIni = $false; $dpi = 96
 $oldDpi = [I18nSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $fixture = Join-Path $Output 'languages.md'
@@ -90,13 +90,13 @@ function Idle {
 function StartReader([string]$language, [string]$document = '') {
  [IO.File]::WriteAllText($ini, "theme=light`nfont_size=18`nlanguage=$language`n", $utf8)
  $script:createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  if ($document) {
   $script:process = Start-Process -FilePath $Exe -ArgumentList ('"' + $document + '"') -WindowStyle Hidden -PassThru
  } else {
   $script:process = Start-Process -FilePath $Exe -WindowStyle Hidden -PassThru
  }
- $script:window = WaitWindow 'FeatherMD.Native.Reader' $null
+ $script:window = WaitWindow 'JUSTMD.Native.Reader' $null
  for ($j = 0; $j -lt 200 -and (Query 0) -le 0; $j++) { Start-Sleep -Milliseconds 10 }
  Idle
  # The outline is built in the background; captures should show the finished one.
@@ -315,7 +315,7 @@ try {
   views_checked = $checked; live_switches = $switches
   gdi_before = $gdiBefore; gdi_after = $gdiAfter; user_before = $userBefore; user_after = $userAfter
   problems = @($problems)
-  limitations = 'Hidden windows and native messages. Text is measured where FeatherMD draws it and in STATIC controls; ellipsis text, native message boxes and the system file dialogs are not measured. The system case checks only this machine''s display language.'
+  limitations = 'Hidden windows and native messages. Text is measured where JUSTMD draws it and in STATIC controls; ellipsis text, native message boxes and the system file dialogs are not measured. The system case checks only this machine''s display language.'
   exe_bytes = (Get-Item -LiteralPath $Exe).Length
  }
  $metrics | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Output 'i18n.json') -Encoding utf8
@@ -324,7 +324,7 @@ try {
 } finally {
  if ($dialog -ne [IntPtr]::Zero -and [I18nSmoke]::IsWindow($dialog)) { [void][I18nSmoke]::PostMessageW($dialog, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep -Milliseconds 100 }
  if ($process -and -not $process.HasExited) { [void][I18nSmoke]::PostMessageW($window, 0x10, [IntPtr]::Zero, [IntPtr]::Zero); if (-not $process.WaitForExit(5000)) { $process.Kill() } }
- $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
  if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
  if ($oldDpi -ne [IntPtr]::Zero) { [void][I18nSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
 }

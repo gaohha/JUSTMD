@@ -277,9 +277,9 @@ Markdown 目錄支援 `#` 至 `######` 標題，並排除程式碼圍欄內容�
 
 ### 設定檔
 
-預設寫入 %APPDATA%\FeatherMD\settings.ini，每次修改自動儲存。文件本身始終唯讀。主題、透明度與編輯應用程式分別儲存為 `theme`、`opacity`、`editor`；顯示圖片為 `images`（`true` / `false`，預設 `false`）；`font_family` 為空表示內文字型跟隨介面語言。介面語言為 `language`（`system`、`zh-CN`、`zh-TW`、`en`，預設 `system`）。無效值回到預設，帶 BOM 的 UTF-8 檔案也能讀取。
+預設寫入 %APPDATA%\JUSTMD\settings.ini，每次修改自動儲存。文件本身始終唯讀。主題、透明度與編輯應用程式分別儲存為 `theme`、`opacity`、`editor`；顯示圖片為 `images`（`true` / `false`，預設 `false`）；`font_family` 為空表示內文字型跟隨介面語言。介面語言為 `language`（`system`、`zh-CN`、`zh-TW`、`en`，預設 `system`）。無效值回到預設，帶 BOM 的 UTF-8 檔案也能讀取。
 
-需要可攜式設定時，在 EXE 旁建立一個空的 **FeatherMD.ini**，之後設定隨這個檔案儲存。只想以單一檔案執行則不需要它。最近使用的檔案和文件內文不會寫入設定。
+需要可攜式設定時，在 EXE 旁建立一個空的 **JUSTMD.ini**，之後設定隨這個檔案儲存。只想以單一檔案執行則不需要它。最近使用的檔案和文件內文不會寫入設定。
 
 ## 閱讀支援與明確邊界
 

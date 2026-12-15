@@ -4,7 +4,7 @@ use super::*;
 use std::cell::RefCell;
 use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 
-const ENV: &str = "FEATHERMD_TEST_SECONDARY_MONITOR";
+const ENV: &str = "JUSTMD_TEST_SECONDARY_MONITOR";
 const SUBCLASS: usize = 0x464d5448;
 
 #[derive(Default)]
@@ -28,11 +28,11 @@ pub(super) unsafe fn key_pressed(key: i32) -> bool {
 }
 
 /// DPI of a window. Only inside the secondary-monitor test host may
-/// FEATHERMD_TEST_DPI (96..=288) stand in for the monitor, so scaling can be
+/// JUSTMD_TEST_DPI (96..=288) stand in for the monitor, so scaling can be
 /// checked without changing the user's display settings.
 pub(super) unsafe fn window_dpi(hwnd: HWND) -> u32 {
     if STATE.with(|s| s.borrow().area.is_some())
-        && let Some(v) = std::env::var("FEATHERMD_TEST_DPI")
+        && let Some(v) = std::env::var("JUSTMD_TEST_DPI")
             .ok()
             .and_then(|v| v.parse::<u32>().ok())
             .filter(|v| (96..=288).contains(v))
@@ -47,8 +47,8 @@ impl Host {
         if std::env::var_os(ENV).is_none() {
             return Ok(Self(null_mut()));
         }
-        std::hint::black_box("FEATHERMD_SECONDARY_TEST_V1");
-        if std::env::var_os("FEATHERMD_TEST_SNAPSHOT").is_none() {
+        std::hint::black_box("JUSTMD_SECONDARY_TEST_V1");
+        if std::env::var_os("JUSTMD_TEST_SNAPSHOT").is_none() {
             return Err("Secondary-monitor tests require a snapshot output path".into());
         }
         let mut areas = Vec::<RECT>::new();
@@ -84,7 +84,7 @@ impl Drop for Host {
         unsafe {
             UnhookWindowsHookEx(self.0);
         }
-        if let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+        if let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
             use std::io::Write;
             let report = STATE.with(|state| {
                 let s = state.borrow();

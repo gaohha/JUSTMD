@@ -1,4 +1,4 @@
-use feathermd::{
+use justmd::{
     document::{Document, MAX_MATCHES, PAGE_BYTES, Query, SEGMENT_BYTES, SearchResult},
     markdown::{self, Fence, Kind},
     settings::{Editor, Settings, Theme},
@@ -124,7 +124,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new(data: &[u8]) -> Self {
         let p = std::env::temp_dir().join(format!(
-            "feathermd-test-{}-{}.md",
+            "justmd-test-{}-{}.md",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -427,7 +427,7 @@ fn markdown_search_finds_backslash_escaped_punctuation() {
     );
     // Plain text has no Markdown escapes: only the literal line matches.
     let mut plain = Document::open(&f.0).unwrap();
-    plain.format = feathermd::plain::Format::Text;
+    plain.format = justmd::plain::Format::Text;
     let found = plain
         .find_all("T_BD_CONTACT", &epoch, 1, &progress)
         .unwrap()
@@ -507,7 +507,7 @@ fn a_query_without_letters_finds_the_same_matches_in_either_mode() {
         };
         let folded = d.find_all(any, &epoch, 1, &progress).unwrap().unwrap();
         let exact = d.find_all(text, &epoch, 1, &progress).unwrap().unwrap();
-        let at = |m: &feathermd::document::Matches| {
+        let at = |m: &justmd::document::Matches| {
             m.items
                 .iter()
                 .map(|m| (m.offset, m.line))
@@ -663,4 +663,31 @@ fn custom_font_settings_validate_and_survive_roundtrip() {
     let file = Fixture::new(b"old");
     s.save(&file.0).unwrap();
     assert_eq!(Settings::load(&file.0), s);
+}
+
+#[test]
+fn settings_of_the_former_name_are_copied_once_and_never_changed() {
+    let dir = std::env::temp_dir().join(format!("justmd-migrate-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("old")).unwrap();
+    let old = dir.join("old").join("settings.ini");
+    let new = dir.join("new").join("settings.ini");
+    std::fs::write(&old, "theme=dark\nfont_size=22\n").unwrap();
+    assert!(Settings::migrate(&old, &new));
+    let moved = Settings::load(&new);
+    assert_eq!((moved.theme, moved.font_size), (Theme::Dark, 22));
+    // A second run neither overwrites the new file nor touches the old one.
+    std::fs::write(&new, "theme=light\n").unwrap();
+    assert!(!Settings::migrate(&old, &new));
+    assert_eq!(Settings::load(&new).theme, Theme::Light);
+    assert_eq!(
+        std::fs::read_to_string(&old).unwrap(),
+        "theme=dark\nfont_size=22\n"
+    );
+    // No old file: nothing to carry over.
+    assert!(!Settings::migrate(
+        &dir.join("missing.ini"),
+        &dir.join("x").join("s.ini")
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
 }

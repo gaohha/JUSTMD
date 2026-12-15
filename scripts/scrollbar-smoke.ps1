@@ -1,4 +1,4 @@
-param([string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\scrollbar", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+param([string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\scrollbar", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
 Add-Type @"
@@ -28,7 +28,7 @@ public static class ScrollbarSmoke {
   EnumWindows((h,d) => {
    uint p; GetWindowThreadProcessId(h, out p);
    var cls = new System.Text.StringBuilder(128); GetClassNameW(h, cls, 128);
-   if (p == pid && cls.ToString() == "FeatherMD.Native.Reader") { found = h; return false; }
+   if (p == pid && cls.ToString() == "JUSTMD.Native.Reader") { found = h; return false; }
    return true;
   }, IntPtr.Zero);
   return found;
@@ -44,9 +44,9 @@ $lines = [string[]](0..1199 | ForEach-Object {
  ('Line {0:D5} by lianzy ' -f $_) + ('abcdefghijklmnopqrstuvwxyz 0123456789 ' * 80)
 })
 [IO.File]::WriteAllLines($document, $lines, [Text.UTF8Encoding]::new($false))
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $process = $null
 $window = [IntPtr]::Zero
 $createdIni = $false
@@ -62,8 +62,8 @@ function Idle {
  throw 'Page load timed out'
 }
 function Capture([string]$name) {
- if ((Query 4) -ne 1) { throw "Viewport capture failed: size=$(Query 0)x$(Query 1), path=$env:FEATHERMD_TEST_SNAPSHOT" }
- if ($name) { Copy-Item -LiteralPath $env:FEATHERMD_TEST_SNAPSHOT -Destination (Join-Path $Output ($name + '.bmp')) }
+ if ((Query 4) -ne 1) { throw "Viewport capture failed: size=$(Query 0)x$(Query 1), path=$env:JUSTMD_TEST_SNAPSHOT" }
+ if ($name) { Copy-Item -LiteralPath $env:JUSTMD_TEST_SNAPSHOT -Destination (Join-Path $Output ($name + '.bmp')) }
 }
 function Settle { Idle; Capture '' }
 function StartReader([string]$path) {
@@ -132,7 +132,7 @@ try {
  $oldDpiContext = [ScrollbarSmoke]::SetThreadDpiAwarenessContext([IntPtr](-4))
  [IO.File]::WriteAllText($ini, "theme=light`nfont_size=18`nwrap=true`nraw=false`nwide=false`nlanguage=zh-CN`n", [Text.UTF8Encoding]::new($false))
  $createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = Join-Path $Output 'viewport.bmp'
+ $env:JUSTMD_TEST_SNAPSHOT = Join-Path $Output 'viewport.bmp'
  # Only send native window messages. Never activate the window or inject desktop input.
  StartReader $document
  $size = Query 10
@@ -314,7 +314,7 @@ try {
   StopReader
  } finally {
   if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
-  $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
   if ($oldDpiContext -ne [IntPtr]::Zero) { [void][ScrollbarSmoke]::SetThreadDpiAwarenessContext($oldDpiContext) }
  }
 }

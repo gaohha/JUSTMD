@@ -1,4 +1,4 @@
-﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\feathermd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\formats", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
+﻿param([ValidateSet('light','dark')][string]$Theme = 'light', [string]$Exe = "$PSScriptRoot\..\target\release\justmd.exe", [string]$Output = "$PSScriptRoot\..\test-artifacts\formats", [switch]$AllowDesktopUi, [switch]$SecondaryMonitor)
 # Plain text and logs: how each format is read and what its outline lists.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/require-ui-test-host.ps1" -AllowDesktopUi:$AllowDesktopUi -SecondaryMonitor:$SecondaryMonitor -Exe $Exe
@@ -21,7 +21,7 @@ public static class FormatsSmoke {
  public static IntPtr Point(int x, int y) { return new IntPtr(((long)(ushort)y << 16) | (ushort)x); }
  public static IntPtr Find(uint pid) {
   IntPtr found = IntPtr.Zero;
-  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "FeatherMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
+  EnumWindows((h,d) => { uint p; GetWindowThreadProcessId(h, out p); var c = new StringBuilder(128); GetClassNameW(h, c, c.Capacity); if (p == pid && c.ToString() == "JUSTMD.Native.Reader") { found = h; return false; } return true; }, IntPtr.Zero);
   return found;
  }
 }
@@ -29,10 +29,10 @@ public static class FormatsSmoke {
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 $Output = (Resolve-Path -LiteralPath $Output).Path
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
-$ini = Join-Path (Split-Path $Exe) 'FeatherMD.ini'
+$ini = Join-Path (Split-Path $Exe) 'JUSTMD.ini'
 if (Test-Path -LiteralPath $ini) { throw 'Refusing to overwrite existing portable settings' }
 $utf8 = [Text.UTF8Encoding]::new($false)
-$oldSnapshot = $env:FEATHERMD_TEST_SNAPSHOT
+$oldSnapshot = $env:JUSTMD_TEST_SNAPSHOT
 $snapshot = Join-Path $Output 'formats.bmp'
 $copyFile = Join-Path $Output 'copy.txt'
 $outlineFile = Join-Path $Output 'outline.txt'
@@ -121,7 +121,7 @@ function StartReader([string]$path) {
  # Fixed interface language: CI runners follow an English system locale.
  [IO.File]::WriteAllText($ini, "theme=$Theme`nfont_size=18`nwrap=true`noutline=true`nlanguage=zh-CN`n", $utf8)
  $script:createdIni = $true
- $env:FEATHERMD_TEST_SNAPSHOT = $snapshot
+ $env:JUSTMD_TEST_SNAPSHOT = $snapshot
  $script:process = Start-Process -FilePath $Exe -ArgumentList ('"' + $path + '"') -WindowStyle Hidden -PassThru
  $script:window = [IntPtr]::Zero
  for ($i = 0; $i -lt 200 -and $window -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 25; $script:window = [FormatsSmoke]::Find($process.Id) }
@@ -246,7 +246,7 @@ try {
 } finally {
  try { StopReader } finally {
   if ($createdIni) { Remove-Item -LiteralPath $ini -ErrorAction SilentlyContinue }
-  $env:FEATHERMD_TEST_SNAPSHOT = $oldSnapshot
+  $env:JUSTMD_TEST_SNAPSHOT = $oldSnapshot
   if ($oldDpi -ne [IntPtr]::Zero) { [void][FormatsSmoke]::SetThreadDpiAwarenessContext($oldDpi) }
  }
 }

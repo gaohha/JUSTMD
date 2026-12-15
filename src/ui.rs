@@ -12,8 +12,8 @@ mod smooth;
 mod snapshot;
 mod test_host;
 use crate::layout::{FontKey, Fonts, Layout, Picture, Row, Run, View};
-use feathermd::outline::OutlineKind;
-use feathermd::{
+use justmd::outline::OutlineKind;
+use justmd::{
     distribution,
     document::{Document, Page, SearchResult, human_size},
     i18n::{self, Lang, tr, trf},
@@ -175,9 +175,9 @@ fn initial_frame(dpi: u32, origin: POINT, work: RECT) -> RECT {
 }
 /// Loaded source line a layout row belongs to (rows share their line's start).
 fn line_of(
-    lines: &[feathermd::document::SourceLine],
+    lines: &[justmd::document::SourceLine],
     start: u64,
-) -> Option<&feathermd::document::SourceLine> {
+) -> Option<&justmd::document::SourceLine> {
     let i = lines.partition_point(|l| l.start < start);
     lines.get(i).filter(|l| l.start == start)
 }
@@ -202,7 +202,7 @@ fn copy_boxes(blocks: &[markdown::Block], rows: &[Row], page: &Page) -> Vec<Copy
 /// Displayed units `[from, to)` of `row` inside a source selection, and whether the
 /// selection continues past the row's line break.
 fn selected_units(
-    lines: &[feathermd::document::SourceLine],
+    lines: &[justmd::document::SourceLine],
     (a, b): (Caret, Caret),
     row: &Row,
 ) -> Option<(usize, usize, bool)> {
@@ -683,7 +683,7 @@ struct App {
     wheel_remainder: i32,
     horizontal_wheel_remainder: i32,
     document_name: String,
-    outline: Option<feathermd::outline::Outline>,
+    outline: Option<justmd::outline::Outline>,
     outline_ticket: u64,
     outline_loading: bool,
     outline_error: Option<String>,
@@ -696,7 +696,7 @@ struct App {
     outline_pending: Option<usize>,
     /// The sidebar's rows (folds and filter applied), its folded entries, the
     /// entries' labels in lower case and the filter text.
-    outline_rows: Vec<feathermd::toc::Line>,
+    outline_rows: Vec<justmd::toc::Line>,
     outline_folded: Vec<bool>,
     outline_lower: Vec<String>,
     outline_filter: String,
@@ -708,7 +708,7 @@ struct App {
     /// first row shown. The list stays while another file of it is opened.
     panel: Panel,
     folder_root: Option<PathBuf>,
-    folder_listing: Option<feathermd::folder::Listing>,
+    folder_listing: Option<justmd::folder::Listing>,
     folder_ticket: u64,
     folder_loading: bool,
     folder_error: Option<String>,
@@ -723,7 +723,7 @@ struct App {
     search_ticket: u64,
     /// Find's list of matches, the query it lists and whether it is still being
     /// read (with the bytes read and the percentage last painted).
-    matches: feathermd::document::Matches,
+    matches: justmd::document::Matches,
     matches_query: String,
     matches_loading: bool,
     find_ticket: u64,
@@ -1020,14 +1020,11 @@ impl App {
             // A counter of this request only, so a cancelled scan cannot move it.
             self.outline_progress = Arc::default();
             self.outline_percent = None;
-            let _ = self
-                .workers
-                .outline
-                .send(feathermd::worker::OutlineRequest {
-                    document: document.clone(),
-                    ticket: self.outline_ticket,
-                    progress: self.outline_progress.clone(),
-                });
+            let _ = self.workers.outline.send(justmd::worker::OutlineRequest {
+                document: document.clone(),
+                ticket: self.outline_ticket,
+                progress: self.outline_progress.clone(),
+            });
         }
     }
     unsafe fn toggle_outline(&mut self) {
@@ -1082,7 +1079,7 @@ impl App {
         self.invalidate();
     }
     /// A finished listing: a small tree opens fully, a big one starts folded.
-    fn set_folder(&mut self, listing: feathermd::folder::Listing) {
+    fn set_folder(&mut self, listing: justmd::folder::Listing) {
         self.folder_loading = false;
         let folded = listing.entries.len() > FOLDER_UNFOLDED;
         self.folder_folded = listing
@@ -1107,7 +1104,7 @@ impl App {
             .map(str::to_owned)
             .collect();
         self.folder_rows = match &self.folder_listing {
-            Some(listing) => feathermd::folder::rows(listing, &self.folder_folded, &words),
+            Some(listing) => justmd::folder::rows(listing, &self.folder_folded, &words),
             None => Vec::new(),
         };
         self.folder_top = self.folder_top.min(
@@ -1191,7 +1188,7 @@ impl App {
             .map(str::to_owned)
             .collect();
         let rows = self.outline.as_ref().map_or_else(Vec::new, |o| {
-            feathermd::toc::rows(
+            justmd::toc::rows(
                 &o.headings,
                 &self.outline_folded,
                 &self.outline_lower,
@@ -1207,13 +1204,13 @@ impl App {
     }
     /// A finished outline: folded to a short list, filtered as the box says, and
     /// any link that waited for it followed.
-    unsafe fn set_outline(&mut self, outline: feathermd::outline::Outline) {
+    unsafe fn set_outline(&mut self, outline: justmd::outline::Outline) {
         self.outline_lower = outline
             .headings
             .iter()
             .map(|h| h.text.to_lowercase())
             .collect();
-        self.outline_folded = feathermd::toc::initial_folds(&outline.headings, OUTLINE_UNFOLDED);
+        self.outline_folded = justmd::toc::initial_folds(&outline.headings, OUTLINE_UNFOLDED);
         self.outline = Some(outline);
         self.outline_top = 0;
         self.outline_layout();
@@ -1246,9 +1243,9 @@ impl App {
             (links, levels)
         };
         let before = shape(&blocks);
-        feathermd::toc::link(&mut blocks, &outline.headings, &outline.contents);
+        justmd::toc::link(&mut blocks, &outline.headings, &outline.contents);
         if outline.numbered {
-            feathermd::toc::levels(&mut blocks, &outline.headings);
+            justmd::toc::levels(&mut blocks, &outline.headings);
         }
         shape(&blocks) != before
     }
@@ -1293,7 +1290,7 @@ impl App {
         let row = self
             .outline
             .as_ref()
-            .and_then(|o| feathermd::toc::active_row(&o.headings, &self.outline_rows, index));
+            .and_then(|o| justmd::toc::active_row(&o.headings, &self.outline_rows, index));
         if let Some(row) = row {
             let visible = self.outline_visible_rows();
             if row < self.outline_top {
@@ -1556,10 +1553,10 @@ impl App {
             if self.contents_ready()
                 && let Some(outline) = &self.outline
             {
-                feathermd::toc::link(&mut blocks, &outline.headings, &outline.contents);
+                justmd::toc::link(&mut blocks, &outline.headings, &outline.contents);
                 // Numbered headings at one level read in sizes by their depth.
                 if outline.numbered {
-                    feathermd::toc::levels(&mut blocks, &outline.headings);
+                    justmd::toc::levels(&mut blocks, &outline.headings);
                 }
             }
             // While the thumb is dragged only the blocks around the reader are laid
@@ -1595,8 +1592,8 @@ impl App {
             if images {
                 for span in shown_spans(&blocks) {
                     if let Some(image) = &span.image
-                        && let feathermd::image::Source::Local(path) =
-                            feathermd::image::resolve(&image.src, &folder)
+                        && let justmd::image::Source::Local(path) =
+                            justmd::image::resolve(&image.src, &folder)
                     {
                         self.pictures.want(&path);
                     }
@@ -2535,7 +2532,7 @@ impl App {
         };
         self.matches_loading = true;
         self.find_progress = Arc::default();
-        let _ = self.workers.find.send(feathermd::worker::FindRequest {
+        let _ = self.workers.find.send(justmd::worker::FindRequest {
             document,
             query: text,
             match_case: self.match_case,
@@ -2606,7 +2603,7 @@ impl App {
         };
         let (offset, line) = (m.offset, m.line);
         let total = if self.matches.more {
-            format!("{}+", feathermd::document::MAX_MATCHES)
+            format!("{}+", justmd::document::MAX_MATCHES)
         } else {
             self.matches.items.len().to_string()
         };
@@ -2690,7 +2687,7 @@ impl App {
     /// A link that is not a web address: another Markdown, text or log file opens
     /// in the reader (Backspace returns); anything else is only reported, never run.
     unsafe fn follow_local_link(&mut self, url: &str) {
-        use feathermd::image::{self, Source};
+        use justmd::image::{self, Source};
         let Some(current) = self.document.as_ref().map(|d| d.path.clone()) else {
             return;
         };
@@ -3061,10 +3058,10 @@ impl App {
         self.copied = start.map(|s| (s, Instant::now()));
         self.invalidate();
     }
-    /// Put `text` on the clipboard. With FEATHERMD_TEST_SNAPSHOT set it is written to
+    /// Put `text` on the clipboard. With JUSTMD_TEST_SNAPSHOT set it is written to
     /// copy.txt beside the snapshot instead, so tests never touch the user's clipboard.
     unsafe fn set_clipboard(&mut self, text: &str) -> bool {
-        if let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+        if let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
             return std::fs::write(PathBuf::from(path).with_file_name("copy.txt"), text).is_ok();
         }
         let data = w(text);
@@ -3996,7 +3993,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             97 => distribution::store() as isize,
             98 => matches!(distribution::identity(), distribution::Identity::Package(_)) as isize,
             // Opt-in package smoke diagnostics; never redirect settings through a test variable.
-            99 => match std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+            99 => match std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
                 Some(path) => {
                     let document = app
                         .document
@@ -4027,12 +4024,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 OutlineKind::Problems => 3,
             }),
             103 => app.document.as_ref().map_or(-1, |d| match d.encoding {
-                feathermd::encoding::Encoding::Utf8 => 0,
-                feathermd::encoding::Encoding::Legacy(codec) => codec.page as isize,
+                justmd::encoding::Encoding::Utf8 => 0,
+                justmd::encoding::Encoding::Legacy(codec) => codec.page as isize,
             }),
             // Test seam: the outline entries (level, errors, warnings, text; tab
             // separated, one per line) in outline.txt beside the snapshot file.
-            102 => match (std::env::var_os("FEATHERMD_TEST_SNAPSHOT"), &app.outline) {
+            102 => match (std::env::var_os("JUSTMD_TEST_SNAPSHOT"), &app.outline) {
                 (Some(path), Some(outline)) => {
                     let lines: Vec<String> = outline
                         .headings
@@ -4077,7 +4074,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }
             // Test seam: write what Copy would put on the clipboard next to the
             // snapshot file and return its UTF-8 length (-1 without a test path).
-            62 => match (std::env::var_os("FEATHERMD_TEST_SNAPSHOT"), app.copy_text()) {
+            62 => match (std::env::var_os("JUSTMD_TEST_SNAPSHOT"), app.copy_text()) {
                 (Some(path), Some((text, _))) => {
                     let path = PathBuf::from(path).with_file_name("copy.txt");
                     std::fs::write(&path, text.as_bytes()).map_or(-1, |_| text.len() as isize)
@@ -4137,7 +4134,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             // menu labels written to menus.txt, one per line, and their count.
             77 => i18n::current().index() as isize,
             78 => snapshot::report(hwnd),
-            79 => match std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+            79 => match std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
                 Some(path) => {
                     let mut labels = Vec::new();
                     menu_labels(app.menu, &mut labels);
@@ -4308,7 +4305,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             146 => match app.layout.as_ref().and_then(|l| l.rows.get(lp as usize)) {
                 Some(row) => match &row.table {
                     Some(table) => {
-                        if let Some(path) = std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+                        if let Some(path) = std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
                             let _ = std::fs::write(
                                 PathBuf::from(path).with_file_name("row.txt"),
                                 table.copy.as_bytes(),
@@ -4369,7 +4366,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             }
             // Test seam: the status line in status.txt beside the snapshot, and the
             // URL of the link at client point LPARAM in link.txt (their UTF-8 lengths).
-            130 | 131 => match std::env::var_os("FEATHERMD_TEST_SNAPSHOT") {
+            130 | 131 => match std::env::var_os("JUSTMD_TEST_SNAPSHOT") {
                 Some(path) => {
                     let (name, text) = if wp == 130 {
                         ("status.txt", app.status.clone())
@@ -5110,7 +5107,7 @@ pub fn run(path: Option<PathBuf>) -> Result<(), String> {
         );
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let instance = GetModuleHandleW(null());
-        let class = w("FeatherMD.Native.Reader");
+        let class = w("JUSTMD.Native.Reader");
         let icon = LoadIconW(instance, make_resource(1));
         let wc = WNDCLASSEXW {
             cbSize: size_of::<WNDCLASSEXW>() as u32,
