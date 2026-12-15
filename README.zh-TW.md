@@ -8,7 +8,7 @@
 
 **輕一點，讀更多。** 一個用 Rust 編寫的 Windows 原生 Markdown 檢視器，也能讀純文字與大型日誌。介面支援简体中文、繁體中文和 English。
 
-[效能與驗證](docs/PERFORMANCE.md)（簡體中文） · [實作說明](docs/ARCHITECTURE.md)（英文）
+[下載 JUSTMD.exe](https://github.com/gaohha/JUSTMD/releases/latest) · [效能與驗證](docs/PERFORMANCE.md)（簡體中文） · [實作說明](docs/ARCHITECTURE.md)（英文）
 
 ![JUSTMD 繁體中文閱讀介面](docs/reading-light.zh-TW.png)
 

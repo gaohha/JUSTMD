@@ -8,7 +8,7 @@
 
 **Lighter, so you read more.** A native Windows Markdown viewer written in Rust, which reads plain text and big logs too. The interface speaks Simplified Chinese, Traditional Chinese and English.
 
-[Performance and validation](docs/PERFORMANCE.md) (Chinese) · [Architecture notes](docs/ARCHITECTURE.md)
+[Download JUSTMD.exe](https://github.com/gaohha/JUSTMD/releases/latest) · [Performance and validation](docs/PERFORMANCE.md) (Chinese) · [Architecture notes](docs/ARCHITECTURE.md)
 
 ![JUSTMD reading view in English](docs/reading-light.en.png)
 
