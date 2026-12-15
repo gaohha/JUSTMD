@@ -1,0 +1,15 @@
+Package: justmd-wine
+Version: @VERSION@
+Section: text
+Priority: optional
+Architecture: amd64
+Depends: wine | wine64
+Recommends: fonts-noto-cjk
+Installed-Size: @SIZE@
+Maintainer: JUSTMD local build <noreply@example.invalid>
+Description: JUSTMD Markdown reader (Windows program, runs under Wine)
+ JUSTMD is a tiny native Windows reader for Markdown, plain text, logs
+ and JSON. It uses GDI, GDI+ and WinHTTP and has no Linux port, so this
+ package installs the Windows executable and a "justmd" launcher that
+ starts it under Wine. It does not register itself as the default
+ application for any file type.

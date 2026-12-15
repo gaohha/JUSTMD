@@ -1,0 +1,5 @@
+packaging/deb/justmd text eol=lf
+packaging/deb/justmd.desktop text eol=lf
+packaging/deb/control.in text eol=lf
+*.png binary
+*.ico binary

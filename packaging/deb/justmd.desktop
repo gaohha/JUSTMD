@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=JUSTMD
+Comment=Tiny Markdown and text reader (a Windows program, runs under Wine)
+Exec=justmd %f
+Icon=justmd
+Terminal=false
+Categories=Utility;TextTools;

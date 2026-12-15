@@ -1,0 +1,42 @@
+#!/bin/sh
+# JUSTMD is a native Windows program. This launcher starts it under Wine.
+exe=/opt/justmd/JUSTMD.exe
+
+if command -v wine >/dev/null 2>&1; then
+    runner=wine
+elif command -v wine64 >/dev/null 2>&1; then
+    runner=wine64
+else
+    echo "justmd: Wine is not installed (sudo apt install wine64)" >&2
+    exit 127
+fi
+
+# A fresh Wine prefix would otherwise offer to download Mono and Gecko; this program needs neither.
+: "${WINEDLLOVERRIDES:=mscoree,mshtml=}"
+: "${WINEDEBUG:=-all}"
+export WINEDLLOVERRIDES WINEDEBUG
+
+# A file on the command line is handed over as a Windows path.
+count=$#
+while [ "$count" -gt 0 ]; do
+    arg=$1
+    shift
+    if [ -e "$arg" ]; then
+        converted=
+        if command -v winepath >/dev/null 2>&1; then
+            converted=$(winepath -w "$arg" 2>/dev/null)
+        fi
+        if [ -z "$converted" ]; then
+            case $arg in
+                /*) full=$arg ;;
+                *) full=$PWD/$arg ;;
+            esac
+            converted=Z:$(printf '%s' "$full" | sed 's|/|\\|g')
+        fi
+        arg=$converted
+    fi
+    set -- "$@" "$arg"
+    count=$((count - 1))
+done
+
+exec "$runner" "$exe" "$@"

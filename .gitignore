@@ -1,0 +1,8 @@
+/target/
+/dist/
+/test-artifacts/
+*.user
+*.log
+*.bmp
+__pycache__/
+/packaging/store-identity.local.json
