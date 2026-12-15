@@ -525,8 +525,10 @@ impl Prefs {
         SendMessageW(self.hwnd, DM_SETDEFID, IDOK as usize, 0);
     }
     unsafe fn layout(&mut self, center: bool) {
-        let old_ui =
-            std::mem::replace(&mut self.ui, Fonts::new(test_host::window_dpi(self.hwnd).max(96)));
+        let old_ui = std::mem::replace(
+            &mut self.ui,
+            Fonts::new(test_host::window_dpi(self.hwnd).max(96)),
+        );
         self.preview = Fonts::with_family(self.ui.dpi, self.draft.reading_font());
         self.caption();
         let mut bounds = self.rect(0, 0, WIDTH, HEIGHT);
